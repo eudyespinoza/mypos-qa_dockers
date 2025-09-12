@@ -25,3 +25,4 @@ tzdata
 tzlocal
 urllib3
 gunicorn
+whitenoise
