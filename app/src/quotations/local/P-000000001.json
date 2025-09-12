@@ -1,0 +1,42 @@
+{
+  "quotation_id": "P-000000001",
+  "type": "local",
+  "store_id": "BA001GC",
+  "client": {
+    "id": "20740497",
+    "numero_cliente": "20740497",
+    "nombre": "Eudy Espinoza",
+    "nif": "95981592",
+    "email": "eudyespinoza@gmail.com",
+    "telefono": "3435229159",
+    "direccion_completa": "Alvarado 2381 \nERParana, \nEntre Ríos, 3100Argentina"
+  },
+  "items": [
+    {
+      "productId": "103239",
+      "productName": "Cerro Negro Ceramica Belen Negro 38x38 2,02",
+      "quantity": 4.04,
+      "unidadMedida": "m2",
+      "price": 9171.19,
+      "precioLista": 9171.19
+    },
+    {
+      "productId": "135615",
+      "productName": "WEB Pastina Prestige Hab 2Kg 92-1213",
+      "quantity": 3,
+      "unidadMedida": "Un",
+      "price": 16408.92,
+      "precioLista": 16408.92
+    },
+    {
+      "productId": "148769",
+      "productName": "Cerro Negro Porcelanato Oxido Osc S/Pul 61X61 S/R 1,89",
+      "quantity": 1.89,
+      "unidadMedida": "m2",
+      "price": 6164.87,
+      "precioLista": 6164.87
+    }
+  ],
+  "observations": "",
+  "timestamp": "2025-09-11T04:30:58.361Z"
+}
