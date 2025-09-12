@@ -1,0 +1,61 @@
+
+services:
+  traefik:
+    image: traefik:v3.1
+    container_name: traefik
+    command:
+      - --providers.docker=true
+      - --providers.file.filename=/etc/traefik/dynamic.yml
+      - --entrypoints.web.address=:80
+      - --entrypoints.websecure.address=:443
+      # Let's Encrypt HTTP-01
+      - --certificatesresolvers.le.acme.email=${LETSENCRYPT_EMAIL}
+      - --certificatesresolvers.le.acme.storage=/acme/acme.json
+      - --certificatesresolvers.le.acme.httpchallenge=true
+      - --certificatesresolvers.le.acme.httpchallenge.entrypoint=web
+      # Opcional: dashboard interno en :8080 (no expuesto)
+      - --api.dashboard=true
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - "./traefik/dynamic.yml:/etc/traefik/dynamic.yml:ro"
+      - "./traefik/acme.json:/acme/acme.json"
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: mypos_web
+    env_file: .env
+    environment:
+      DJANGO_DEBUG: "${DJANGO_DEBUG}"
+      DJANGO_ALLOWED_HOSTS: "${DJANGO_ALLOWED_HOSTS}"
+      DJANGO_CSRF_TRUSTED_ORIGINS: "${DJANGO_CSRF_TRUSTED_ORIGINS}"
+      DJANGO_SECURE_COOKIES: "${DJANGO_SECURE_COOKIES}"
+      DATABASE_URL: "${DATABASE_URL}"
+    volumes:
+      - staticfiles:/app/staticfiles
+      - ./logs:/app/logs
+    expose:
+      - "8000"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.mypos.rule=Host(`mypos-qa.familiabercomat.com`)"
+      - "traefik.http.routers.mypos.entrypoints=websecure"
+      - "traefik.http.routers.mypos.tls.certresolver=le"
+      - "traefik.http.services.mypos.loadbalancer.server.port=8000"
+    depends_on:
+      - traefik
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8000/health/ || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  staticfiles:
+  logs:

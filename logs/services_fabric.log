@@ -1,0 +1,162 @@
+2025-09-11 17:56:41,865 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-11 17:56:41,865 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-11 17:56:41,865 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-11 17:56:41,867 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-11 17:56:41,867 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-11 17:56:41,867 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-11 17:56:41,867 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-11 17:56:41,867 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-11 17:56:41,867 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-11 17:56:41,929 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-11 17:56:41,930 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-11 17:56:41,930 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-11 17:56:41,930 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-11 17:56:41,930 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-11 17:56:41,930 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-11 17:56:41,936 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-11 17:56:41,936 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-11 17:56:41,936 - ERROR - No se pudo conectar a Fabric.
+2025-09-11 18:00:00,024 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-11 18:00:00,037 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-11 18:00:00,037 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-11 18:00:00,025 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-11 18:00:00,040 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-11 18:00:00,040 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-11 18:00:00,049 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-11 18:00:00,049 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-11 18:00:00,049 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-11 18:00:00,064 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-11 18:00:00,064 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-11 18:00:00,065 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-11 18:00:00,065 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-11 18:00:00,065 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-11 18:00:00,065 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-11 18:00:00,072 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-11 18:00:00,072 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-11 18:00:00,073 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 08:20:00,019 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 08:20:00,020 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 08:20:00,023 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 08:20:00,023 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 08:20:00,023 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 08:20:00,023 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 08:20:00,020 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 08:20:00,023 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 08:20:00,023 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 08:26:18,520 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 08:26:18,520 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 08:26:18,520 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 08:26:18,524 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 08:26:18,524 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 08:26:18,524 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 08:26:18,525 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 08:26:18,525 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 08:26:18,525 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 08:26:18,526 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 08:26:18,526 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 08:26:18,526 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 08:26:18,527 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 08:26:18,527 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 08:26:18,527 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 08:26:18,528 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 08:26:18,528 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 08:26:18,528 - ERROR - No se pudo conectar a Fabric.
+2025-09-12 08:30:00,020 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 08:30:00,022 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 08:30:00,022 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 08:30:00,023 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 08:30:00,023 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 08:30:00,023 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 08:30:00,025 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 08:30:00,025 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 08:30:00,025 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 08:32:58,439 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 08:32:58,440 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 08:32:58,440 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 08:32:58,440 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 08:32:58,440 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 08:32:58,440 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 08:32:58,440 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 08:32:58,441 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 08:32:58,440 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 08:32:58,443 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 08:32:58,443 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 08:32:58,444 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 08:32:58,445 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 08:32:58,445 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 08:32:58,445 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 08:32:58,446 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 08:32:58,446 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 08:32:58,446 - ERROR - No se pudo conectar a Fabric.
+2025-09-12 08:40:00,016 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 08:40:00,017 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 08:40:00,017 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 08:40:00,026 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 08:40:00,026 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 08:40:00,026 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 08:40:00,031 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 08:40:00,031 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 08:40:00,032 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 08:53:29,645 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 08:53:29,650 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 08:53:29,650 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 08:53:29,645 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 08:53:29,650 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 08:53:29,650 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 08:53:29,646 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 08:53:29,651 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 08:53:29,652 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 08:53:29,654 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 08:53:29,654 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 08:53:29,654 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 08:53:29,655 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 08:53:29,655 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 08:53:29,655 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 08:53:29,657 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 08:53:29,657 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 08:53:29,657 - ERROR - No se pudo conectar a Fabric.
+2025-09-12 09:00:00,007 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 09:00:00,015 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 09:00:00,015 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 09:00:00,015 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 09:00:00,016 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 09:00:00,016 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 09:00:00,016 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 09:00:00,017 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 09:00:00,017 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 09:00:00,017 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 09:00:00,019 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 09:00:00,019 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 09:00:00,020 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 09:00:00,020 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 09:00:00,020 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 09:00:00,031 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 09:00:00,031 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 09:00:00,031 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 09:20:00,011 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 09:20:00,011 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 09:20:00,011 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 09:20:00,017 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 09:20:00,017 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 09:20:00,017 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 09:20:00,027 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 09:20:00,030 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 09:20:00,030 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 09:30:00,005 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 09:30:00,005 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 09:30:00,005 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 09:30:00,003 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 09:30:00,008 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 09:30:00,008 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 09:30:00,009 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 09:30:00,009 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 09:30:00,009 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 09:40:00,007 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 09:40:00,007 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 09:40:00,007 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 09:40:00,014 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 09:40:00,014 - WARNING - Intento de conexión fallido con el método: aad_password. Error: ('01000', "[01000] [unixODBC][Driver Manager]Can't open lib 'ODBC Driver 17 for SQL Server' : file not found (0) (SQLDriverConnect)")
+2025-09-12 09:40:00,014 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 09:40:00,014 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 09:40:00,014 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
+2025-09-12 09:40:00,014 - ERROR - No se pudo conectar a la base de datos de Fabric.
