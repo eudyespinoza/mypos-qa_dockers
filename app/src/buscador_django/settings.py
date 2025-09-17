@@ -149,5 +149,5 @@ CSRF_COOKIE_SECURE = os.environ.get('DJANGO_SECURE_COOKIES', '1') == '1' and not
 # Se puede sobrescribir con la variable de entorno SIMULATOR_V5_EXTERNAL_BASE_URL
 SIMULATOR_V5_EXTERNAL_BASE_URL = os.environ.get(
     'SIMULATOR_V5_EXTERNAL_BASE_URL',
-    'http://localhost:8001/maestros/simulador/'
+    '/maestros/simulador/'
 )

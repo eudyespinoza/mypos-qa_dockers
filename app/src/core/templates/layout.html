@@ -494,11 +494,9 @@ document.addEventListener('DOMContentLoaded', function(){
   if (window.SIMULATOR_EXT_URL && !window.SIMULATOR_EXT_URL.endsWith('/')) {
     window.SIMULATOR_EXT_URL = window.SIMULATOR_EXT_URL + '/';
   }
-  if (window.SIMULATOR_EXT_URL === 'None' || window.SIMULATOR_EXT_URL === 'null' || window.SIMULATOR_EXT_URL === 'undefined') {
-    window.SIMULATOR_EXT_URL = '';
+  if (!window.SIMULATOR_EXT_URL || ['None','null','undefined',''].includes(window.SIMULATOR_EXT_URL)) {
+    window.SIMULATOR_EXT_URL = '/maestros/simulador/';
   }
-  if ('{{ simulator_v5_external_base_url }}' === '') { window.SIMULATOR_EXT_URL = ''; }
-  // Alias para compatibilidad con otros scripts
   window.SIMULATOR_V5_URL = window.SIMULATOR_EXT_URL;
   window.SIMULATOR_V5_EXTERNAL_BASE_URL = window.SIMULATOR_EXT_URL;
 </script>

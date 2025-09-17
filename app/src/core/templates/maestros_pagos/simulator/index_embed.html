@@ -7,11 +7,14 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="p-3">
-
 <h1 class="h4 mb-3">Simulador de Pagos</h1>
-
-<div class="row g-3 mb-3">
-  <div class="col-md-6 d-flex align-items-end gap-3 flex-wrap">
+<div class="row g-3 mb-3 align-items-end">
+  <div class="col-md-3">
+    <label class="form-label" for="cartAmount">Importe del carrito</label>
+    <input id="cartAmount" type="number" step="0.01" class="form-control" value="0">
+    <div class="form-text">Total actual: $ <span id="cartAmountLabel">0,00</span></div>
+  </div>
+  <div class="col-md-4 d-flex flex-column gap-2">
     <div class="form-check">
       <input class="form-check-input" type="checkbox" id="onlyCards">
       <label class="form-check-label" for="onlyCards">Solo tarjetas</label>
@@ -20,11 +23,10 @@
       <input class="form-check-input" type="checkbox" id="tasa1">
       <label class="form-check-label" for="tasa1">Tasa 1</label>
     </div>
-    <span class="badge bg-secondary">Importe: $ <span id="cartAmountLabel">0,00</span></span>
   </div>
-  <div class="col-md-6 d-flex align-items-end justify-content-end gap-3">
+  <div class="col-md-5 d-flex justify-content-end align-items-end flex-wrap gap-3">
     <div class="form-check">
-      <label class="form-check-label">Distribución:&nbsp;</label>
+      <label class="form-check-label">Distribucion:&nbsp;</label>
       <div class="form-check form-check-inline">
         <input class="form-check-input" type="radio" name="distMode" id="distMonto" value="monto" checked>
         <label class="form-check-label" for="distMonto">Monto</label>
@@ -37,13 +39,12 @@
     <button id="simulateBtn" class="btn btn-primary">Simular</button>
   </div>
 </div>
-
-<h5>Líneas de pago</h5>
+<h5>Lineas de pago</h5>
 <table class="table table-sm" id="linesTable">
   <thead>
     <tr>
       <th>Importe</th>
-      <th>Método</th>
+      <th>Metodo</th>
       <th>Marca</th>
       <th>Banco</th>
       <th>Adquiriente</th>
@@ -53,15 +54,14 @@
   </thead>
   <tbody id="linesBody"></tbody>
   <tfoot>
-    <tr><td colspan="7"><button id="addLine" class="btn btn-outline-secondary btn-sm">Agregar línea</button></td></tr>
+    <tr><td colspan="7"><button id="addLine" class="btn btn-outline-secondary btn-sm">Agregar linea</button></td></tr>
   </tfoot>
 </table>
-
 <hr>
 <h5>Resumen</h5>
 <div class="row g-3">
   <div class="col-md-2">
-    <div class="form-text">Subtotal líneas</div>
+    <div class="form-text">Subtotal lineas</div>
     <div id="sumLines" class="fs-5">0,00</div>
   </div>
   <div class="col-md-2">
@@ -84,24 +84,43 @@
     <div class="form-text">Total</div>
     <div id="total" class="fs-4 fw-bold">0,00</div>
   </div>
-  <div class="col-12">
-    <span id="mismatch" class="badge bg-warning text-dark d-none">Las líneas no igualan el total del carrito</span>
+  <div class="col-12 d-flex flex-column flex-md-row align-items-start align-items-md-center gap-2">
+  <span id="mismatch" class="badge bg-warning text-dark d-none">Las lineas no igualan el total del carrito</span>
+  <div class="ms-md-auto d-flex align-items-center gap-2">
     <button id="confirmBtn" class="btn btn-success btn-sm" disabled>Confirmar</button>
+    <span id="confirmStatus" class="small text-success d-none"></span>
   </div>
 </div>
-
+</div>
 <details class="mt-3"><summary>Debug</summary>
   <pre id="result" class="bg-light p-2"></pre>
 </details>
-
 <script>
 let masters = {methods: [], brands: [], banks: [], acquirers: [], vat_rate: '0.21'};
 let methodByCode = {};
 let VAT_RATE = 0.21; // fallback
 let cartAmountState = 0; // importe del carrito
-
+const planMetaById = new Map();
+let lastSimulationData = null;
+let lastSimulationPayload = null;
+function findBankName(code){
+  if (!code) return '';
+  const list = masters?.banks || [];
+  const found = list.find(b => String(b.code) === String(code));
+  return found ? (found.name || found.code || '') : '';
+}
+const round2 = (value) => {
+  const num = Number(value);
+  if (!Number.isFinite(num)) { return 0; }
+  return Math.round(num * 100) / 100;
+};
+function findAcquirerName(code){
+  if (!code) return '';
+  const list = masters?.acquirers || [];
+  const found = list.find(a => String(a.code) === String(code));
+  return found ? (found.name || found.code || '') : '';
+}
 function option(v, t){ const o = document.createElement('option'); o.value = v; o.textContent = t; return o; }
-
 async function loadMasters() {
   const r = await fetch('./api/masters');
   masters = await r.json();
@@ -112,14 +131,33 @@ async function loadMasters() {
     if (!Number.isNaN(vr) && vr >= 0 && vr < 1) VAT_RATE = vr;
   }
 }
-
 function setCartAmount(val){
   cartAmountState = parseFloat(val||'0') || 0;
   const label = document.getElementById('cartAmountLabel');
   if (label) label.textContent = Number(cartAmountState).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const input = document.getElementById('cartAmount');
+  if (input && document.activeElement !== input) {
+    input.value = cartAmountState.toFixed(2);
+  }
+  updateConfirmStatus();
   simulate();
 }
-
+function updateConfirmStatus(text = '', tone = 'success'){
+  const el = document.getElementById('confirmStatus');
+  if (!el) return;
+  el.classList.remove('d-none','text-success','text-danger','text-muted');
+  if (!text){
+    el.textContent = '';
+    el.classList.add('d-none');
+    return;
+  }
+  const toneClass = tone === 'error' ? 'text-danger' : (tone === 'muted' ? 'text-muted' : 'text-success');
+  el.classList.add(toneClass);
+  el.textContent = text;
+}
+);
+  simulate();
+}
 function addLineRow() {
   const tr = document.createElement('tr');
   tr.innerHTML = '<td>'+
@@ -128,9 +166,9 @@ function addLineRow() {
       '  <input type="number" step="0.01" min="0" max="100" class="form-control pct d-none" placeholder="%" value="0" style="max-width:100px">'+
       '</div>'+
       '<div class="mt-2 d-flex flex-wrap gap-2">'+
-      '  <button class="btn btn-outline-success btn-xs btn100">100% esta línea</button>'+
+      '  <button class="btn btn-outline-success btn-xs btn100">100% esta linea</button>'+
       '  <button class="btn btn-outline-secondary btn-xs btnResto">Resto del carrito</button>'+
-      '  <button class="btn btn-outline-secondary btn-xs btnPct">% esta línea</button>'+
+      '  <button class="btn btn-outline-secondary btn-xs btnPct">% esta linea</button>'+
       '</div>'+
     '</td>'+
     '<td><select class="form-select method"></select></td>'+
@@ -139,8 +177,7 @@ function addLineRow() {
     '<td><select class="form-select acq"><option value="">-</option></select></td>'+
     '<td><select class="form-select plan"><option value="">-</option></select></td>'+
     '<td><button class="btn btn-outline-danger btn-sm rem">Eliminar</button><div class="small text-muted mt-1 line-badges"></div></td>';
-
-  // método
+  // mAAtodo
   const selMet = tr.querySelector('.method');
   (masters.methods||[]).forEach(m => selMet.appendChild(option(m.code, m.name)));
   const selBrand = tr.querySelector('.brand');
@@ -149,41 +186,76 @@ function addLineRow() {
   (masters.banks||[]).forEach(b => selBank.appendChild(option(b.code, b.name)));
   const selAcq = tr.querySelector('.acq');
   (masters.acquirers||[]).forEach(a => selAcq.appendChild(option(a.code, a.name)));
-
   function togglePctMode(on){
     tr.querySelector('.pct').classList.toggle('d-none', !on);
     tr.querySelector('.amount').classList.toggle('d-none', on);
   }
-
   tr.querySelector('.btn100').addEventListener('click', ()=> distributeSingle100(tr));
   tr.querySelector('.btnResto').addEventListener('click', ()=> distributeRemainder(tr));
   tr.querySelector('.btnPct').addEventListener('click', ()=> { togglePctMode(true); });
   tr.querySelector('.rem').addEventListener('click', ()=> tr.remove());
-
   tr.querySelector('.method').addEventListener('change', ()=> refreshPlans(tr));
   tr.querySelector('.brand').addEventListener('change', ()=> refreshPlans(tr));
   tr.querySelector('.bank').addEventListener('change', ()=> refreshPlans(tr));
   tr.querySelector('.acq').addEventListener('change', ()=> refreshPlans(tr));
-
   document.getElementById('linesBody').appendChild(tr);
 }
-
 async function refreshPlans(tr){
-  const method = tr.querySelector('.method').value;
-  const brand = tr.querySelector('.brand').value;
-  const bank = tr.querySelector('.bank').value;
-  const acq = tr.querySelector('.acq').value;
-  const tasa1 = document.getElementById('tasa1').checked;
-  const r = await fetch(`./api/plans?method=${encodeURIComponent(method)}&brand=${encodeURIComponent(brand)}&bank=${encodeURIComponent(bank)}&acquirer=${encodeURIComponent(acq)}&tasa1=${tasa1?'1':'0'}`);
-  const data = await r.json();
-  const selPlan = tr.querySelector('.plan');
-  selPlan.innerHTML = '<option value="">-</option>';
-  (data||[]).forEach(p => {
-    const text = `${p.name} - ${p.fees} cuotas (coef ${p.coef})`;
-    selPlan.appendChild(option(p.id, text));
-  });
+  if (!tr) return;
+  const method = tr.querySelector('.method')?.value || '';
+  const brand = tr.querySelector('.brand')?.value || '';
+  const bank = tr.querySelector('.bank')?.value || '';
+  const acq = tr.querySelector('.acq')?.value || '';
+  const tasa1 = document.getElementById('tasa1')?.checked ? '1' : '0';
+  const planSel = tr.querySelector('.plan');
+  if (!planSel) return;
+  const previous = planSel.value;
+  planSel.innerHTML = '<option value="">-</option>';
+  planSel.disabled = true;
+  try {
+    const params = new URLSearchParams({ method, brand, bank, acquirer: acq, tasa1 });
+    const resp = await fetch(./api/plans?);
+    if (!resp.ok) throw new Error('plans request failed');
+    const data = await resp.json();
+    const list = Array.isArray(data) ? data : [];
+    list.forEach(p => {
+      const planId = p.id != null ? String(p.id) : '';
+      const label = ${p.name || p.code || planId} -  cuotas (coef );
+      if (planId) {
+        planMetaById.set(planId, {
+          id: planId,
+          code: p.code || '',
+          name: p.name || '',
+          label,
+          fees: p.fees != null ? Number(p.fees) : null,
+          coef: p.coef != null ? Number(p.coef) : null,
+          brand: p.brand || brand || '',
+          method: p.method || method || '',
+          bank: p.bank || bank || '',
+          acquirer: p.acquirer || acq || ''
+        });
+      }
+      const opt = option(planId, label);
+      opt.dataset.fees = p.fees != null ? p.fees : '';
+      opt.dataset.coef = p.coef != null ? p.coef : '';
+      opt.dataset.code = p.code || '';
+      opt.dataset.brand = p.brand || '';
+      opt.dataset.method = p.method || '';
+      opt.dataset.bank = p.bank || '';
+      opt.dataset.acquirer = p.acquirer || '';
+      planSel.appendChild(opt);
+    });
+    planSel.disabled = planSel.options.length <= 1;
+    if (previous && Array.from(planSel.options).some(o => o.value === previous)) {
+      planSel.value = previous;
+    } else if (planSel.options.length === 2) {
+      planSel.selectedIndex = 1;
+    }
+  } catch (err) {
+    console.error('refreshPlans error', err);
+    updateConfirmStatus('No se pudieron cargar los planes.', 'error');
+  }
 }
-
 function getCartGross(){ return cartAmountState; }
 function isPctMode(){ return document.getElementById('distPct').checked; }
 function setAmount(tr, val){ const inp = tr.querySelector('.amount'); inp.value = (val||0).toFixed(2); }
@@ -220,7 +292,6 @@ function distributeByPct(){
   }
   prelim.forEach(x=> setAmount(x.tr, x.cents/100));
 }
-
 document.getElementById('distMonto').addEventListener('change', ()=>{
   document.querySelectorAll('#linesBody tr').forEach(tr=>{
     tr.querySelector('.pct').classList.add('d-none');
@@ -234,7 +305,6 @@ document.getElementById('distPct').addEventListener('change', ()=>{
   });
   distributeByPct();
 });
-
 function composePayload(){
   const rows = Array.from(document.querySelectorAll('#linesBody tr'));
   const lines = rows.map(tr => ({
@@ -251,7 +321,6 @@ function composePayload(){
     lines,
   };
 }
-
 function pintarResultados(data){
   const subtotal = parseFloat(data.subtotal_base||0);
   const interests = parseFloat(data.total_interest||0);
@@ -261,7 +330,7 @@ function pintarResultados(data){
   document.getElementById('sumLines').textContent = subtotal.toFixed(2);
   document.getElementById('interests').textContent = interests.toFixed(2);
   document.getElementById('total').textContent = total.toFixed(2);
-  // IVA y descuentos sumados a nivel línea (no vienen como agregados separados en esta API demo)
+  // IVA y descuentos sumados a nivel linea (no vienen como agregados separados en esta API demo)
   let vat = 0, disc = 0, base = 0;
   (data.items||[]).forEach(it=>{ disc += (parseFloat(it.discounts_amount||0) || 0); vat += (parseFloat(it.vat_line||0) || 0); base += (parseFloat(it.net_after_discounts||0) || 0); });
   document.getElementById('discounts').textContent = disc.toFixed(2);
@@ -272,23 +341,169 @@ function pintarResultados(data){
   mm.classList.toggle('d-none', ok);
   document.getElementById('confirmBtn').disabled = !ok;
   document.getElementById('result').textContent = JSON.stringify(data, null, 2);
+  renderLineDetails(data);
 }
-
 async function simulate(){
-  try{
+  updateConfirmStatus();
+  try {
     const payload = composePayload();
-    const r = await fetch('./api/simulate', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(payload) });
-    const data = await r.json();
-    if (!r.ok){ throw new Error(data.error || 'Error'); }
+    const response = await fetch('./api/simulate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || 'Error al simular');
+    }
+    lastSimulationPayload = payload;
+    lastSimulationData = data;
     pintarResultados(data);
-  } catch(err){
-    document.getElementById('result').textContent = `error: ${err}`;
+  } catch (err) {
+    console.error('simulate error', err);
+    document.getElementById('result').textContent = error: ;
     document.getElementById('confirmBtn').disabled = true;
+    updateConfirmStatus('No se pudo simular los pagos.', 'error');
   }
 }
+function collectLineSelections(payload, summary){
+  const lines = Array.isArray(payload?.lines) ? payload.lines : [];
+  const items = Array.isArray(summary?.items) ? summary.items : [];
+  const rows = Array.from(document.querySelectorAll('#linesBody tr'));
+  return lines.map((line, idx) => {
+    const amount = round2(line?.amount);
+    const methodCode = line?.method_code || '';
+    const methodObj = methodByCode[methodCode] || {};
+    const methodLabel = methodObj.name || methodObj.description || methodCode;
+    const brandValue = line?.brand || '';
+    const bankCode = line?.bank_code || '';
+    const acqCode = line?.acquirer_code || '';
+    const planId = line?.plan_id != null ? String(line.plan_id) : '';
+    const row = rows[idx];
+    const planSel = row?.querySelector('.plan');
+    const planOption = planSel?.selectedOptions?.[0];
+    const planMeta = planId ? planMetaById.get(planId) || {} : {};
+    const planLabel = (planOption?.textContent || planMeta.label || '').trim();
+    const installments = planOption?.dataset?.fees ? Number(planOption.dataset.fees) : (planMeta.fees != null ? Number(planMeta.fees) : null);
+    const coef = planOption?.dataset?.coef ? Number(planOption.dataset.coef) : (planMeta.coef != null ? Number(planMeta.coef) : null);
+    const summaryItem = items[idx] || null;
+    const netAfter = summaryItem ? round2(summaryItem.net_after_discounts) : amount;
+    const vatLine = summaryItem ? round2(summaryItem.vat_line) : 0;
+    const finalAmount = summaryItem ? round2(summaryItem.amount_final) : amount;
+    const discountAmount = summaryItem ? round2(summaryItem.discounts_amount) : 0;
+    const discountPct = summaryItem ? round2(summaryItem.discounts_pct) : 0;
+    const interestAmount = summaryItem ? round2(finalAmount - netAfter - vatLine) : 0;
+    const interestPct = netAfter > 0 ? round2((interestAmount / netAfter) * 100) : 0;
+    return {
+      index: idx,
+      amount_base: amount,
+      method_code: methodCode || null,
+      method_label: methodLabel,
+      brand: brandValue || null,\n      brand_label: brandValue || null,
+      bank_code: bankCode || null,
+      bank_label: findBankName(bankCode) || null,
+      acquirer_code: acqCode || null,
+      acquirer_label: findAcquirerName(acqCode) || null,
+      plan_id: planId || null,
+      plan_label: planLabel || null,
+      installments: installments != null && !Number.isNaN(installments) ? Number(installments) : null,
+      coef: coef != null && !Number.isNaN(coef) ? Number(coef) : null,
+      net_after_discounts: netAfter,
+      vat_amount: vatLine,
+      discounts_amount: discountAmount,
+      discounts_pct: discountPct,
+      amount_final: finalAmount,
+      interest_amount: interestAmount,
+      interest_pct: interestPct
+    };
+  });
+}
+function buildSelectionEnvelope(){
+  if (!lastSimulationPayload || !lastSimulationData) return null;
+  const lines = collectLineSelections(lastSimulationPayload, lastSimulationData);
+  const totals = {
+    subtotal_base: round2(lastSimulationData.subtotal_base),
+    total_interest: round2(lastSimulationData.total_interest),
+    total_to_charge: round2(lastSimulationData.total_to_charge),
+    remaining: round2(lastSimulationData.remaining),
+    change_amount: round2(lastSimulationData.change_amount)
+  };
+  return {
+    type: 'simulator:payment-selection',
+    version: '2025-09-17',
+    source: 'maestros_simulator_local',
+    cart_amount: round2(lastSimulationPayload.cart_amount),
+    tasa1: Boolean(lastSimulationPayload.tasa1),
+    lines,
+    totals,
+    raw: {
+      payload: lastSimulationPayload,
+      response: lastSimulationData
+    },
+    timestamp: Date.now()
+  };
+}
+function broadcastSelection(envelope){
+  if (!envelope) return;
+  try { localStorage.setItem('simulator:last-selection', JSON.stringify(envelope)); } catch (_) {}
+  const targets = [window.opener, window.parent, window.top].filter(t => t && t !== window);
+  targets.forEach(target => {
+    try { target.postMessage(envelope, '*'); } catch (err) { console.error('postMessage error', err); }
+  });
+  try { window.dispatchEvent(new CustomEvent('simulator:payment-selection', { detail: envelope })); } catch (_) {}
+}
+function handleConfirmClick(){
+  const btn = document.getElementById('confirmBtn');
+  if (btn && btn.disabled) {
+    updateConfirmStatus('Asegurate de que las lineas coincidan con el total.', 'error');
+    return;
+  }
+  if (!lastSimulationPayload || !lastSimulationData) {
+    updateConfirmStatus('Primero ejecuta la simulacion.', 'error');
+    return;
+  }
+  const envelope = buildSelectionEnvelope();
+  if (!envelope) {
+    updateConfirmStatus('No hay datos para guardar.', 'error');
+    return;
+  }
+  broadcastSelection(envelope);
+  updateConfirmStatus('Detalle enviado al POS.', 'success');
+}
+function renderLineDetails(summary){
+  const rows = Array.from(document.querySelectorAll('#linesBody tr'));
+  const items = Array.isArray(summary?.items) ? summary.items : [];
+  rows.forEach((tr, idx) => {
+    const badge = tr.querySelector('.line-badges');
+    if (!badge) return;
+    const payloadLine = lastSimulationPayload?.lines?.[idx];
+    const item = items[idx];
+    if (!payloadLine || !item) {
+      badge.textContent = '';
+      return;
+    }
+    const base = round2(payloadLine.amount);
+    const disc = round2(item.discounts_amount);
+    const net = round2(item.net_after_discounts);
+    const vat = round2(item.vat_line);
+    const final = round2(item.amount_final);
+    const coef = item.coef_applied != null ? Number(item.coef_applied) : null;
+    const parts = [
+      `Base $ ${base.toFixed(2)}`,
+      disc ? `Desc $ ${disc.toFixed(2)}` : null,
+      `Neto $ ${net.toFixed(2)}`,
+      vat ? `IVA $ ${vat.toFixed(2)}` : null,
+      `Total $ ${final.toFixed(2)}`,
+      (coef && !Number.isNaN(coef) && coef !== 1) ? `Coef ${coef}` : null,
+    ].filter(Boolean);
+    badge.textContent = parts.join(' | ');
+  });
+}
+
 
 document.getElementById('addLine').addEventListener('click', addLineRow);
-document.getElementById('simulateBtn').addEventListener('click', simulate);
+document.getElementById('confirmBtn').addEventListener('click', handleConfirmClick);
+  document.getElementById('simulateBtn').addEventListener('click', simulate);
 document.getElementById('onlyCards').addEventListener('change', () => {
   const onlyCards = document.getElementById('onlyCards');
   document.querySelectorAll('.method').forEach(sel => {
@@ -302,7 +517,6 @@ document.getElementById('onlyCards').addEventListener('change', () => {
     if ([...sel.options].some(o=>o.value===current)) sel.value=current;
   });
 });
-
 document.addEventListener('input', (e)=>{
   if (e.target.id==='cartAmount'){
     setCartAmount(e.target.value);
@@ -310,14 +524,17 @@ document.addEventListener('input', (e)=>{
     simulate();
   }
 });
-
 (async function(){
   await loadMasters();
   addLineRow();
-  setCartAmount(0);
-  simulate();
+  const params = new URLSearchParams(window.location.search || '');
+  const initialTotal = params.get('total');
+  if (initialTotal !== null) {
+    setCartAmount(initialTotal);
+  } else {
+    setCartAmount(0);
+  }
 })();
-
 // Permitir que el padre establezca el importe del carrito (pos_retail)
 window.addEventListener('message', (e) => {
   try{
@@ -328,6 +545,6 @@ window.addEventListener('message', (e) => {
   }catch(_){ }
 });
 </script>
-
 </body>
 </html>
+

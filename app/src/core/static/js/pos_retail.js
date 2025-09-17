@@ -484,7 +484,7 @@ function openExternalSimulator(){
   } catch(_) {}
   try {
     const base = SIM_V5_URL || '';
-    const url = base + (base.includes('?') ? '&' : '?') + 'embed=1&minimal=1&ts=' + Date.now();
+    const url = base + (base.includes('?') ? '&' : '?') + `total=${total.toFixed(2)}&ts=${Date.now()}`;
     const frame = document.getElementById('simV5Frame');
     if (!frame) { window.open(url, '_blank'); return; }
     frame.src = url;
@@ -2655,20 +2655,51 @@ function renderAttributesGroupedDynamic(attrs){
   }
 }
 
+function applySimulatorEnvelope(envelope){
+  if (!envelope || envelope.type !== 'simulator:payment-selection') return;
+  try {
+    const normalize = (value) => Math.round((Number(value) || 0) * 100) / 100;
+    const payments = (Array.isArray(envelope.lines) ? envelope.lines : []).map((line) => ({
+      tipo: line.method_label || line.method_code || '',
+      tarjeta: line.brand_label || line.brand || '',
+      cuotas: line.installments != null ? Number(line.installments) : 1,
+      interes: normalize(line.interest_pct),
+      monto: normalize(line.amount_base),
+      referencia: '',
+      banco: line.bank_label || '',
+      adquiriente: line.acquirer_label || '',
+      plan: line.plan_label || '',
+      coef: line.coef != null ? Number(line.coef) : null,
+      total: line.amount_final != null ? normalize(line.amount_final) : null,
+    }));
+    state.carrito.pagos = payments;
+    if (window.cart) {
+      window.cart.pagos = payments;
+      window.cart.simulator_totals = envelope.totals || null;
+    }
+    state.carrito.simulator_totals = envelope.totals || null;
+    if (typeof renderSimuladorPagos === 'function') {
+      renderSimuladorPagos();
+    } else if (typeof renderSimuladorPagosPOS === 'function') {
+      renderSimuladorPagosPOS();
+    }
+    if (typeof save === 'function') save();
+    if (typeof saveCartRemote === 'function') saveCartRemote();
+    try { toast('Medios de pago actualizados desde el simulador.'); } catch (_) {}
+  } catch (err) {
+    console.error('applySimulatorEnvelope error', err);
+    try { toast('No se pudo aplicar el resultado del simulador.'); } catch (_) {}
+  }
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+window.addEventListener('message', (event) => {
+  try {
+    const data = event?.data;
+    if (data && data.type === 'simulator:payment-selection') {
+      applySimulatorEnvelope(data);
+    }
+  } catch (err) {
+    console.error('Simulator message handler error', err);
+  }
+});
 

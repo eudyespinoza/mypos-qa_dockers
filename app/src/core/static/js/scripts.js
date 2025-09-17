@@ -3096,35 +3096,23 @@ async function generatePdfOnly() {
 }
 
 function openPaymentSimulator() {
-    const totalStr = document.getElementById('cartTotalFloat')?.textContent || '0';
-    const total = parseFloat(totalStr.replace(/\./g, '').replace(',', '.')) || 0;
-    if (!total || total <= 0) {
-        try { showToast('info', 'Agregá productos al carrito para simular pagos.'); } catch(_) {}
-        return;
-    }
-    const externalBase = (window.SIMULATOR_EXT_URL || window.SIMULATOR_V5_URL || '').trim();
-    if (externalBase) {
-        // Prioriza abrir el simulador externo del ERP (puerto 8001)
-        const url = externalBase + (externalBase.includes('?') ? '&' : '?') + `total=${total}`;
-        window.open(url, '_blank');
-        return;
-    }
-    // Fallback: simulador interno (pÃ¡gina propia)
-    try {
-        const modalEl = document.getElementById('paymentSimulatorModal');
-        const frame = document.getElementById('paymentSimulatorFrame');
-        if (!modalEl || !frame || typeof bootstrap === 'undefined' || !bootstrap.Modal) {
-            window.open(`/payments/simulator/?total=${total}`, '_blank');
-            return;
-        }
-        frame.src = `/payments/simulator/?total=${total}`;
-        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-        modal.show();
-    } catch (err) {
-        console.error('Error al abrir simulador de pagos:', err);
-        window.open(`/payments/simulator/?total=${total}`, '_blank');
-    }
+  const totalStr = document.getElementById('cartTotalFloat')?.textContent || '0';
+  const total = parseFloat(totalStr.replace(/\./g, '').replace(',', '.')) || 0;
+  if (!total || total <= 0) {
+    try { showToast('info', 'Agregá productos al carrito para simular pagos.'); } catch(_) {}
+    return;
+  }
+  const base = (window.SIMULATOR_EXT_URL || window.SIMULATOR_V5_URL || '/maestros/simulador/').trim() || '/maestros/simulador/';
+  const url = base + (base.includes('?') ? '&' : '?') + `total=${total.toFixed(2)}&ts=${Date.now()}`;
+  const win = window.open(url, '_blank');
+  if (win) {
+    const pushAmount = () => {
+      try { win.postMessage({ type: 'set_cart_amount', cart_amount: total }, '*'); } catch(_) {}
+    };
+    setTimeout(pushAmount, 400);
+  }
 }
+
 
 function toggleCartButtonDetails() {
     const cartButton = document.querySelector('.cart-float-btn');
@@ -4607,7 +4595,53 @@ function moneyAR(n) {
 function clamp(v, min, max) { return Math.min(Math.max(Number(v||0), min), max); }
 
 /* Estructura base del carrito si no existiera en tu app */
+
+function applySimulatorSelectionToCart(envelope){
+  if (!envelope || envelope.type !== 'simulator:payment-selection') return;
+  try {
+    const normalize = (value) => Math.round((Number(value) || 0) * 100) / 100;
+    const payments = (Array.isArray(envelope.lines) ? envelope.lines : []).map((line) => ({
+      tipo: line.method_label || line.method_code || '',
+      tarjeta: line.brand_label || line.brand || '',
+      cuotas: line.installments != null ? Number(line.installments) : 1,
+      interes: normalize(line.interest_pct),
+      monto: normalize(line.amount_base),
+      referencia: '',
+      banco: line.bank_label || '',
+      adquiriente: line.acquirer_label || line.acquirer || '',
+      plan: line.plan_label || '',
+      coef: line.coef != null ? Number(line.coef) : null,
+      total: line.amount_final != null ? normalize(line.amount_final) : null,
+    }));
+    cart.pagos = payments;
+    if (window.state && state.carrito) {
+      state.carrito.pagos = payments;
+      state.carrito.simulator_totals = envelope.totals || null;
+    }
+    cart.simulator_totals = envelope.totals || null;
+    if (typeof renderSimuladorPagosPOS === 'function') {
+      renderSimuladorPagosPOS();
+    }
+    try { showToast('success', 'Medios de pago actualizados desde el simulador.'); } catch (_) {}
+  } catch (err) {
+    console.error('applySimulatorSelectionToCart error', err);
+    try { showToast('danger', 'No se pudo aplicar el resultado del simulador.'); } catch (_) {}
+  }
+}
+
+window.addEventListener('message', (event) => {
+  try {
+    const data = event?.data;
+    if (data && data.type === 'simulator:payment-selection') {
+      applySimulatorSelectionToCart(data);
+    }
+  } catch (err) {
+    console.error('Simulator message handler error', err);
+  }
+});
+
 window.cart = window.cart || {
+
   items: [], client: null, quotation_id: null, type: 'new', observations: '',
   desc: { porcentaje: 0, monto: 0, motivo: '' },
   log: { tipo: 'retiro', sucursal: 'Central', fecha: '', direccion: '', costo: 0, obs: '' },

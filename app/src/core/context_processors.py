@@ -6,6 +6,6 @@ def modos_entrega(request):
     return {
         'modos_entrega': ModoEntrega.objects.all(),
         'simulator_v5_external_base_url': getattr(
-            settings, 'SIMULATOR_V5_EXTERNAL_BASE_URL', 'http://localhost:8001/maestros/simulador/'
+            settings, 'SIMULATOR_V5_EXTERNAL_BASE_URL', '/maestros/simulador/'
         ),
     }

@@ -683,13 +683,9 @@
     if (window.SIMULATOR_EXT_URL && !window.SIMULATOR_EXT_URL.endsWith('/')) {
       window.SIMULATOR_EXT_URL = window.SIMULATOR_EXT_URL + '/';
     }
-    if (['None','null','undefined'].includes(String(window.SIMULATOR_EXT_URL))) {
-      window.SIMULATOR_EXT_URL = '';
+    if (!window.SIMULATOR_EXT_URL || ['None','null','undefined',''].includes(String(window.SIMULATOR_EXT_URL))) {
+      window.SIMULATOR_EXT_URL = '/maestros/simulador/';
     }
-    if ('{{ simulator_v5_external_base_url }}' === '') {
-      window.SIMULATOR_EXT_URL = '';
-    }
-    // Alias compat
     window.SIMULATOR_V5_URL = window.SIMULATOR_EXT_URL;
   </script>
   <!-- App -->
