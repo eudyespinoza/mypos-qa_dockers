@@ -61970,3 +61970,1277 @@ Traceback (most recent call last):
     conexion = sqlite3.connect(db_path, timeout=10)
                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 sqlite3.OperationalError: unable to open database file
+2025-09-17 14:06:51,123 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:07:25,171 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:07:27,694 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:07:29,869 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:07:32,309 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:07:35,665 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:07:40,560 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:07:49,310 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:08:03,950 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:08:31,372 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:09:24,255 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:10:26,034 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:11:27,935 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:12:29,604 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:13:31,265 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:14:33,447 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:15:35,271 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:16:37,177 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:17:39,306 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:18:41,363 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:19:43,146 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:20:45,087 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:21:47,072 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:22:48,873 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:23:50,903 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:24:52,647 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:25:54,499 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:26:56,342 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:27:58,164 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:28:59,962 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:30:01,745 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:31:03,663 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:32:05,456 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:33:07,564 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:34:09,419 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:35:11,155 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:36:13,061 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:37:14,911 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:38:16,863 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:39:18,616 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:40:20,394 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:41:22,174 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:42:23,814 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:43:25,600 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:44:27,569 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:45:29,739 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:46:31,515 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:47:33,365 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:48:35,143 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:49:37,208 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:50:39,038 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:51:41,171 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:52:43,188 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:53:45,217 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:54:47,376 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:55:49,371 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:56:51,241 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:57:53,302 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:58:55,073 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:59:56,860 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:00:58,864 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:02:00,770 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:03:02,545 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:04:04,434 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:05:06,539 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:06:09,231 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:07:12,031 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:08:14,204 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:09:16,179 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:10:18,149 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:11:20,297 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:12:22,541 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:13:25,406 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:14:27,487 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:15:29,867 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:16:31,827 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:17:33,820 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:18:35,792 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:19:37,726 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:20:41,475 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:21:43,587 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:22:47,404 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:23:49,866 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:24:52,533 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:25:56,267 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:26:58,363 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:28:00,412 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:29:02,407 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:30:04,188 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:31:06,045 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 15:32:08,000 - ERROR - Fallo init_db() en AppConfig.ready(): unable to open database file
+Traceback (most recent call last):
+  File "/app/core/apps.py", line 34, in ready
+    init_db()
+  File "/app/services/database.py", line 283, in init_db
+    with conectar_db(tabla) as conexion:
+         ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file

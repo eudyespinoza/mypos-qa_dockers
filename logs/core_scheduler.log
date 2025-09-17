@@ -50861,3 +50861,1201 @@ sqlite3.OperationalError: unable to open database file
 2025-09-15 18:06:17,791 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
 2025-09-15 18:06:17,791 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
 2025-09-15 18:06:17,791 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:06:51,260 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:06:51,270 - INFO - Job: alive | Next: 2025-09-17 14:10:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:06:51,270 - INFO - Job: token_d365 | Next: 2025-09-17 14:10:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:06:51,270 - INFO - Job: clientes | Next: 2025-09-17 14:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:06:51,271 - INFO - Job: productos | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:06:51,271 - INFO - Job: stock_fabric | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:06:51,271 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:06:51,272 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:06:51,272 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:06:51,272 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:06:51,272 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:06:51,273 - INFO - {ZAP} Iniciando bootstrap paralelo...
+2025-09-17 14:06:53,001 - ERROR - {FAIL} token_d365 falló: unable to open database file
+Traceback (most recent call last):
+  File "/app/core/scheduler.py", line 148, in _run_step
+    fn(*args, **kwargs)
+  File "/app/core/scheduler.py", line 186, in actualizar_token_d365
+    guardar_token_d365(token)
+  File "/app/services/database.py", line 294, in guardar_token_d365
+    with conectar_db("misc") as conexion:
+         ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:06:59,081 - INFO - {OK} grupos_cumplimiento OK en 7.80s
+2025-09-17 14:06:59,271 - INFO - {OK} datos_tiendas OK en 7.99s
+2025-09-17 14:07:02,783 - ERROR - {FAIL} parquet_productos falló: [Errno 13] Permission denied: '/data/cache/productos_cache.parquet'
+Traceback (most recent call last):
+  File "/app/core/scheduler.py", line 148, in _run_step
+    fn(*args, **kwargs)
+  File "/app/services/caching.py", line 110, in actualizar_cache_productos
+    _descargar(PRODUCTOS_PARQUET_URL, CACHE_FILE_PRODUCTOS, "productos.parquet")
+  File "/app/services/caching.py", line 66, in _descargar
+    with open(destino, "wb") as f:
+         ^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/data/cache/productos_cache.parquet'
+2025-09-17 14:07:10,596 - ERROR - {FAIL} stock + cache_stock falló: unable to open database file
+Traceback (most recent call last):
+  File "/app/core/scheduler.py", line 166, in _run_step_chain
+    fn()
+  File "/app/services/caching.py", line 130, in actualizar_cache_stock
+    stock_data = obtener_stock(formateado=False)  # <<< NUMÉRICO
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 433, in obtener_stock
+    with conectar_db("stock") as conexion:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:07:12,904 - ERROR - {FAIL} empleados + cache_empleados falló: unable to open database file
+Traceback (most recent call last):
+  File "/app/core/scheduler.py", line 166, in _run_step_chain
+    fn()
+  File "/app/services/caching.py", line 152, in actualizar_cache_empleados
+    empleados = obtener_empleados()
+                ^^^^^^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 729, in obtener_empleados
+    with conectar_db("empleados") as conexion:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:07:14,040 - ERROR - {FAIL} parquet_clientes falló: [Errno 13] Permission denied: '/data/cache/clientes_cache.parquet'
+Traceback (most recent call last):
+  File "/app/core/scheduler.py", line 148, in _run_step
+    fn(*args, **kwargs)
+  File "/app/services/caching.py", line 120, in actualizar_cache_clientes
+    _descargar(CLIENTES_PARQUET_URL, CACHE_FILE_CLIENTES, "clientes.parquet")
+  File "/app/services/caching.py", line 66, in _descargar
+    with open(destino, "wb") as f:
+         ^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/data/cache/clientes_cache.parquet'
+2025-09-17 14:07:14,062 - ERROR - {FAIL} codigos_postales + cache falló: [Errno 13] Failed to open local file '/data/cache/codigos_postales_cache.parquet'. Detail: [errno 13] Permission denied
+Traceback (most recent call last):
+  File "/app/core/scheduler.py", line 148, in _run_step
+    fn(*args, **kwargs)
+  File "/app/services/caching.py", line 206, in actualizar_cache_codigos_postales
+    pq.write_table(table, CACHE_FILE_CODIGOS_POSTALES)
+  File "/usr/local/lib/python3.12/site-packages/pyarrow/parquet/core.py", line 1957, in write_table
+    with ParquetWriter(
+         ^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pyarrow/parquet/core.py", line 1064, in __init__
+    sink = self.file_handle = filesystem.open_output_stream(
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "pyarrow/_fs.pyx", line 912, in pyarrow._fs.FileSystem.open_output_stream
+  File "pyarrow/error.pxi", line 155, in pyarrow.lib.pyarrow_internal_check_status
+  File "pyarrow/error.pxi", line 92, in pyarrow.lib.check_status
+PermissionError: [Errno 13] Failed to open local file '/data/cache/codigos_postales_cache.parquet'. Detail: [errno 13] Permission denied
+2025-09-17 14:07:16,911 - ERROR - {FAIL} atributos + cache_atributos falló: unable to open database file
+Traceback (most recent call last):
+  File "/app/core/scheduler.py", line 166, in _run_step_chain
+    fn()
+  File "/app/services/caching.py", line 173, in actualizar_cache_atributos
+    atributos = obtener_todos_atributos()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 785, in obtener_todos_atributos
+    with conectar_db("atributos") as conexion:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-17 14:07:22,960 - INFO - {OK} Bootstrap paralelo finalizado.
+2025-09-17 14:07:25,367 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:07:25,510 - INFO - Job: alive | Next: 2025-09-17 14:10:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:07:25,510 - INFO - Job: token_d365 | Next: 2025-09-17 14:10:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:07:25,510 - INFO - Job: clientes | Next: 2025-09-17 14:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:07:25,510 - INFO - Job: productos | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:07:25,511 - INFO - Job: stock_fabric | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:07:25,511 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:07:25,511 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:07:25,511 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:07:25,512 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:07:25,512 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:07:25,512 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:07:27,842 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:07:27,851 - INFO - Job: alive | Next: 2025-09-17 14:10:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:07:27,851 - INFO - Job: token_d365 | Next: 2025-09-17 14:10:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:07:27,852 - INFO - Job: clientes | Next: 2025-09-17 14:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:07:27,852 - INFO - Job: productos | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:07:27,852 - INFO - Job: stock_fabric | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:07:27,852 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:07:27,852 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:07:27,853 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:07:27,853 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:07:27,853 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:07:27,854 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:07:29,999 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:07:30,008 - INFO - Job: alive | Next: 2025-09-17 14:10:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:07:30,009 - INFO - Job: token_d365 | Next: 2025-09-17 14:10:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:07:30,009 - INFO - Job: clientes | Next: 2025-09-17 14:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:07:30,009 - INFO - Job: productos | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:07:30,009 - INFO - Job: stock_fabric | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:07:30,010 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:07:30,010 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:07:30,010 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:07:30,010 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:07:30,010 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:07:30,011 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:07:32,449 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:07:32,457 - INFO - Job: alive | Next: 2025-09-17 14:10:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:07:32,457 - INFO - Job: token_d365 | Next: 2025-09-17 14:10:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:07:32,457 - INFO - Job: clientes | Next: 2025-09-17 14:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:07:32,457 - INFO - Job: productos | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:07:32,457 - INFO - Job: stock_fabric | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:07:32,458 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:07:32,458 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:07:32,458 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:07:32,458 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:07:32,458 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:07:32,458 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:07:35,799 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:07:35,808 - INFO - Job: alive | Next: 2025-09-17 14:10:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:07:35,808 - INFO - Job: token_d365 | Next: 2025-09-17 14:10:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:07:35,809 - INFO - Job: clientes | Next: 2025-09-17 14:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:07:35,809 - INFO - Job: productos | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:07:35,809 - INFO - Job: stock_fabric | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:07:35,809 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:07:35,809 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:07:35,810 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:07:35,810 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:07:35,810 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:07:35,810 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:07:40,693 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:07:40,701 - INFO - Job: alive | Next: 2025-09-17 14:10:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:07:40,701 - INFO - Job: token_d365 | Next: 2025-09-17 14:10:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:07:40,701 - INFO - Job: clientes | Next: 2025-09-17 14:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:07:40,702 - INFO - Job: productos | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:07:40,702 - INFO - Job: stock_fabric | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:07:40,702 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:07:40,702 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:07:40,702 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:07:40,702 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:07:40,703 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:07:40,703 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:07:49,486 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:07:49,502 - INFO - Job: alive | Next: 2025-09-17 14:10:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:07:49,503 - INFO - Job: token_d365 | Next: 2025-09-17 14:10:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:07:49,503 - INFO - Job: clientes | Next: 2025-09-17 14:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:07:49,503 - INFO - Job: productos | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:07:49,504 - INFO - Job: stock_fabric | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:07:49,504 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:07:49,504 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:07:49,505 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:07:49,505 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:07:49,505 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:07:49,505 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:08:04,085 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:08:04,094 - INFO - Job: alive | Next: 2025-09-17 14:10:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:08:04,094 - INFO - Job: token_d365 | Next: 2025-09-17 14:10:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:08:04,095 - INFO - Job: clientes | Next: 2025-09-17 14:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:08:04,095 - INFO - Job: productos | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:08:04,095 - INFO - Job: stock_fabric | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:08:04,095 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:08:04,095 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:08:04,095 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:08:04,096 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:08:04,096 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:08:04,096 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:08:31,523 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:08:31,533 - INFO - Job: alive | Next: 2025-09-17 14:10:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:08:31,533 - INFO - Job: token_d365 | Next: 2025-09-17 14:10:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:08:31,533 - INFO - Job: clientes | Next: 2025-09-17 14:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:08:31,534 - INFO - Job: productos | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:08:31,534 - INFO - Job: stock_fabric | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:08:31,534 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:08:31,534 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:08:31,535 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:08:31,535 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:08:31,535 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:08:31,535 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:09:24,420 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:09:24,426 - INFO - Job: alive | Next: 2025-09-17 14:10:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:09:24,426 - INFO - Job: token_d365 | Next: 2025-09-17 14:10:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:09:24,426 - INFO - Job: clientes | Next: 2025-09-17 14:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:09:24,427 - INFO - Job: productos | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:09:24,427 - INFO - Job: stock_fabric | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:09:24,427 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:09:24,427 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:09:24,427 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:09:24,427 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:09:24,428 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:09:24,428 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:10:26,190 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:10:26,201 - INFO - Job: clientes | Next: 2025-09-17 14:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:10:26,201 - INFO - Job: alive | Next: 2025-09-17 14:15:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:10:26,201 - INFO - Job: productos | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:10:26,202 - INFO - Job: stock_fabric | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:10:26,202 - INFO - Job: token_d365 | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:10:26,202 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:10:26,203 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:10:26,203 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:10:26,203 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:10:26,204 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:10:26,204 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:11:28,076 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:11:28,084 - INFO - Job: clientes | Next: 2025-09-17 14:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:11:28,084 - INFO - Job: alive | Next: 2025-09-17 14:15:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:11:28,085 - INFO - Job: productos | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:11:28,085 - INFO - Job: stock_fabric | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:11:28,085 - INFO - Job: token_d365 | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:11:28,085 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:11:28,085 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:11:28,086 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:11:28,086 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:11:28,086 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:11:28,086 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:12:29,758 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:12:29,765 - INFO - Job: clientes | Next: 2025-09-17 14:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:12:29,765 - INFO - Job: alive | Next: 2025-09-17 14:15:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:12:29,766 - INFO - Job: productos | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:12:29,766 - INFO - Job: stock_fabric | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:12:29,766 - INFO - Job: token_d365 | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:12:29,766 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:12:29,766 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:12:29,766 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:12:29,767 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:12:29,767 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:12:29,767 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:13:31,410 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:13:31,418 - INFO - Job: clientes | Next: 2025-09-17 14:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:13:31,418 - INFO - Job: alive | Next: 2025-09-17 14:15:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:13:31,418 - INFO - Job: productos | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:13:31,419 - INFO - Job: stock_fabric | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:13:31,419 - INFO - Job: token_d365 | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:13:31,419 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:13:31,419 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:13:31,420 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:13:31,420 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:13:31,420 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:13:31,420 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:14:33,594 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:14:33,602 - INFO - Job: alive | Next: 2025-09-17 14:15:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:14:33,602 - INFO - Job: productos | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:14:33,603 - INFO - Job: stock_fabric | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:14:33,603 - INFO - Job: token_d365 | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:14:33,603 - INFO - Job: clientes | Next: 2025-09-17 14:28:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:14:33,603 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:14:33,603 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:14:33,604 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:14:33,604 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:14:33,604 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:14:33,605 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:15:35,436 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:15:35,444 - INFO - Job: alive | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:15:35,444 - INFO - Job: productos | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:15:35,444 - INFO - Job: stock_fabric | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:15:35,444 - INFO - Job: token_d365 | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:15:35,444 - INFO - Job: clientes | Next: 2025-09-17 14:28:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:15:35,445 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:15:35,445 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:15:35,445 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:15:35,445 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:15:35,445 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:15:35,446 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:16:37,352 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:16:37,362 - INFO - Job: alive | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:16:37,362 - INFO - Job: productos | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:16:37,363 - INFO - Job: stock_fabric | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:16:37,363 - INFO - Job: token_d365 | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:16:37,363 - INFO - Job: clientes | Next: 2025-09-17 14:28:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:16:37,363 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:16:37,364 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:16:37,364 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:16:37,365 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:16:37,366 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:16:37,366 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:17:39,501 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:17:39,513 - INFO - Job: alive | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:17:39,513 - INFO - Job: productos | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:17:39,513 - INFO - Job: stock_fabric | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:17:39,514 - INFO - Job: token_d365 | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:17:39,514 - INFO - Job: clientes | Next: 2025-09-17 14:28:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:17:39,514 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:17:39,514 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:17:39,515 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:17:39,515 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:17:39,515 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:17:39,515 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:18:41,527 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:18:41,536 - INFO - Job: alive | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:18:41,536 - INFO - Job: productos | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:18:41,536 - INFO - Job: stock_fabric | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:18:41,537 - INFO - Job: token_d365 | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:18:41,537 - INFO - Job: clientes | Next: 2025-09-17 14:28:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:18:41,537 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:18:41,537 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:18:41,538 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:18:41,538 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:18:41,538 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:18:41,539 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:19:43,292 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:19:43,301 - INFO - Job: alive | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:19:43,301 - INFO - Job: productos | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:19:43,302 - INFO - Job: stock_fabric | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:19:43,302 - INFO - Job: token_d365 | Next: 2025-09-17 14:20:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:19:43,302 - INFO - Job: clientes | Next: 2025-09-17 14:28:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:19:43,302 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:19:43,302 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:19:43,302 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:19:43,303 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:19:43,303 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:19:43,303 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:20:45,236 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:20:45,244 - INFO - Job: alive | Next: 2025-09-17 14:25:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:20:45,245 - INFO - Job: clientes | Next: 2025-09-17 14:28:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:20:45,245 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:20:45,245 - INFO - Job: token_d365 | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:20:45,245 - INFO - Job: productos | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:20:45,245 - INFO - Job: stock_fabric | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:20:45,246 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:20:45,246 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:20:45,246 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:20:45,246 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:20:45,246 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:21:47,261 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:21:47,270 - INFO - Job: alive | Next: 2025-09-17 14:25:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:21:47,270 - INFO - Job: clientes | Next: 2025-09-17 14:28:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:21:47,270 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:21:47,270 - INFO - Job: token_d365 | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:21:47,271 - INFO - Job: productos | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:21:47,271 - INFO - Job: stock_fabric | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:21:47,271 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:21:47,272 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:21:47,272 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:21:47,272 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:21:47,272 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:22:49,080 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:22:49,088 - INFO - Job: alive | Next: 2025-09-17 14:25:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:22:49,089 - INFO - Job: clientes | Next: 2025-09-17 14:28:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:22:49,089 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:22:49,089 - INFO - Job: token_d365 | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:22:49,089 - INFO - Job: productos | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:22:49,089 - INFO - Job: stock_fabric | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:22:49,090 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:22:49,090 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:22:49,090 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:22:49,090 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:22:49,090 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:23:51,063 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:23:51,070 - INFO - Job: alive | Next: 2025-09-17 14:25:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:23:51,070 - INFO - Job: clientes | Next: 2025-09-17 14:28:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:23:51,070 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:23:51,071 - INFO - Job: token_d365 | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:23:51,071 - INFO - Job: productos | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:23:51,071 - INFO - Job: stock_fabric | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:23:51,071 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:23:51,071 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:23:51,071 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:23:51,071 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:23:51,072 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:24:52,829 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:24:52,839 - INFO - Job: alive | Next: 2025-09-17 14:25:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:24:52,839 - INFO - Job: clientes | Next: 2025-09-17 14:28:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:24:52,840 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:24:52,840 - INFO - Job: token_d365 | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:24:52,840 - INFO - Job: productos | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:24:52,841 - INFO - Job: stock_fabric | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:24:52,841 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:24:52,841 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:24:52,842 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:24:52,842 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:24:52,843 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:25:54,649 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:25:54,657 - INFO - Job: clientes | Next: 2025-09-17 14:28:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:25:54,658 - INFO - Job: alive | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:25:54,658 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:25:54,658 - INFO - Job: token_d365 | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:25:54,659 - INFO - Job: productos | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:25:54,659 - INFO - Job: stock_fabric | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:25:54,659 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:25:54,659 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:25:54,659 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:25:54,660 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:25:54,660 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:26:56,496 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:26:56,503 - INFO - Job: clientes | Next: 2025-09-17 14:28:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:26:56,503 - INFO - Job: alive | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:26:56,503 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:26:56,504 - INFO - Job: token_d365 | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:26:56,504 - INFO - Job: productos | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:26:56,504 - INFO - Job: stock_fabric | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:26:56,504 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:26:56,504 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:26:56,504 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:26:56,504 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:26:56,505 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:27:58,310 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:27:58,320 - INFO - Job: clientes | Next: 2025-09-17 14:28:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:27:58,320 - INFO - Job: alive | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:27:58,320 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:27:58,320 - INFO - Job: token_d365 | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:27:58,321 - INFO - Job: productos | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:27:58,321 - INFO - Job: stock_fabric | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:27:58,321 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:27:58,321 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:27:58,321 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:27:58,321 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:27:58,322 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:29:00,117 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:29:00,126 - INFO - Job: alive | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:29:00,126 - INFO - Job: atributos_fabric | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:29:00,126 - INFO - Job: token_d365 | Next: 2025-09-17 14:30:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:29:00,127 - INFO - Job: productos | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:29:00,127 - INFO - Job: stock_fabric | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:29:00,127 - INFO - Job: clientes | Next: 2025-09-17 14:42:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:29:00,127 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:29:00,127 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:29:00,128 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:29:00,128 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:29:00,128 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:30:01,916 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:30:01,928 - INFO - Job: alive | Next: 2025-09-17 14:35:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:30:01,929 - INFO - Job: productos | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:30:01,930 - INFO - Job: stock_fabric | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:30:01,931 - INFO - Job: token_d365 | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:30:01,932 - INFO - Job: clientes | Next: 2025-09-17 14:42:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:30:01,932 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:30:01,933 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:30:01,933 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:30:01,933 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:30:01,933 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:30:01,934 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:31:03,827 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:31:03,835 - INFO - Job: alive | Next: 2025-09-17 14:35:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:31:03,835 - INFO - Job: productos | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:31:03,836 - INFO - Job: stock_fabric | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:31:03,836 - INFO - Job: token_d365 | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:31:03,836 - INFO - Job: clientes | Next: 2025-09-17 14:42:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:31:03,836 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:31:03,836 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:31:03,837 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:31:03,837 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:31:03,837 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:31:03,837 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:32:05,657 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:32:05,668 - INFO - Job: alive | Next: 2025-09-17 14:35:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:32:05,668 - INFO - Job: productos | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:32:05,668 - INFO - Job: stock_fabric | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:32:05,668 - INFO - Job: token_d365 | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:32:05,669 - INFO - Job: clientes | Next: 2025-09-17 14:42:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:32:05,669 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:32:05,669 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:32:05,670 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:32:05,670 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:32:05,670 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:32:05,670 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:33:07,724 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:33:07,731 - INFO - Job: alive | Next: 2025-09-17 14:35:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:33:07,731 - INFO - Job: productos | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:33:07,732 - INFO - Job: stock_fabric | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:33:07,732 - INFO - Job: token_d365 | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:33:07,732 - INFO - Job: clientes | Next: 2025-09-17 14:42:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:33:07,732 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:33:07,732 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:33:07,732 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:33:07,733 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:33:07,733 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:33:07,733 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:34:09,572 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:34:09,579 - INFO - Job: alive | Next: 2025-09-17 14:35:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:34:09,579 - INFO - Job: productos | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:34:09,579 - INFO - Job: stock_fabric | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:34:09,579 - INFO - Job: token_d365 | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:34:09,579 - INFO - Job: clientes | Next: 2025-09-17 14:42:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:34:09,579 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:34:09,580 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:34:09,580 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:34:09,580 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:34:09,580 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:34:09,580 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:35:11,322 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:35:11,331 - INFO - Job: alive | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:35:11,332 - INFO - Job: productos | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:35:11,332 - INFO - Job: stock_fabric | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:35:11,332 - INFO - Job: token_d365 | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:35:11,332 - INFO - Job: clientes | Next: 2025-09-17 14:42:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:35:11,333 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:35:11,333 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:35:11,333 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:35:11,333 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:35:11,334 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:35:11,334 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:36:13,205 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:36:13,212 - INFO - Job: alive | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:36:13,212 - INFO - Job: productos | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:36:13,212 - INFO - Job: stock_fabric | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:36:13,212 - INFO - Job: token_d365 | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:36:13,213 - INFO - Job: clientes | Next: 2025-09-17 14:42:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:36:13,213 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:36:13,213 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:36:13,213 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:36:13,213 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:36:13,213 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:36:13,214 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:37:15,079 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:37:15,088 - INFO - Job: alive | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:37:15,088 - INFO - Job: productos | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:37:15,088 - INFO - Job: stock_fabric | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:37:15,088 - INFO - Job: token_d365 | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:37:15,089 - INFO - Job: clientes | Next: 2025-09-17 14:42:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:37:15,089 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:37:15,089 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:37:15,089 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:37:15,089 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:37:15,090 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:37:15,090 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:38:17,020 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:38:17,027 - INFO - Job: alive | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:38:17,028 - INFO - Job: productos | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:38:17,028 - INFO - Job: stock_fabric | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:38:17,028 - INFO - Job: token_d365 | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:38:17,029 - INFO - Job: clientes | Next: 2025-09-17 14:42:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:38:17,029 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:38:17,030 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:38:17,031 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:38:17,031 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:38:17,031 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:38:17,031 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:39:18,769 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:39:18,777 - INFO - Job: alive | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:39:18,777 - INFO - Job: productos | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:39:18,778 - INFO - Job: stock_fabric | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:39:18,778 - INFO - Job: token_d365 | Next: 2025-09-17 14:40:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:39:18,778 - INFO - Job: clientes | Next: 2025-09-17 14:42:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:39:18,778 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:39:18,779 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:39:18,780 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:39:18,780 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:39:18,780 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:39:18,781 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:40:20,541 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:40:20,549 - INFO - Job: clientes | Next: 2025-09-17 14:42:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:40:20,549 - INFO - Job: alive | Next: 2025-09-17 14:45:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:40:20,549 - INFO - Job: token_d365 | Next: 2025-09-17 14:50:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:40:20,549 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:40:20,550 - INFO - Job: productos | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:40:20,550 - INFO - Job: stock_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:40:20,550 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:40:20,550 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:40:20,550 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:40:20,550 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:40:20,551 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:41:22,326 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:41:22,334 - INFO - Job: clientes | Next: 2025-09-17 14:42:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:41:22,334 - INFO - Job: alive | Next: 2025-09-17 14:45:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:41:22,334 - INFO - Job: token_d365 | Next: 2025-09-17 14:50:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:41:22,335 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:41:22,335 - INFO - Job: productos | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:41:22,335 - INFO - Job: stock_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:41:22,335 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:41:22,335 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:41:22,335 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:41:22,335 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:41:22,336 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:42:23,954 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:42:23,962 - INFO - Job: alive | Next: 2025-09-17 14:45:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:42:23,962 - INFO - Job: token_d365 | Next: 2025-09-17 14:50:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:42:23,962 - INFO - Job: clientes | Next: 2025-09-17 14:56:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:42:23,962 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:42:23,962 - INFO - Job: productos | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:42:23,963 - INFO - Job: stock_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:42:23,963 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:42:23,963 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:42:23,963 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:42:23,963 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:42:23,964 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:43:25,755 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:43:25,762 - INFO - Job: alive | Next: 2025-09-17 14:45:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:43:25,762 - INFO - Job: token_d365 | Next: 2025-09-17 14:50:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:43:25,763 - INFO - Job: clientes | Next: 2025-09-17 14:56:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:43:25,763 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:43:25,763 - INFO - Job: productos | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:43:25,763 - INFO - Job: stock_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:43:25,763 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:43:25,764 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:43:25,765 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:43:25,765 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:43:25,765 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:44:27,715 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:44:27,722 - INFO - Job: alive | Next: 2025-09-17 14:45:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:44:27,722 - INFO - Job: token_d365 | Next: 2025-09-17 14:50:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:44:27,723 - INFO - Job: clientes | Next: 2025-09-17 14:56:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:44:27,723 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:44:27,723 - INFO - Job: productos | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:44:27,723 - INFO - Job: stock_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:44:27,723 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:44:27,724 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:44:28,006 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:44:28,007 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:44:28,015 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:45:29,902 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:45:29,909 - INFO - Job: alive | Next: 2025-09-17 14:50:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:45:29,909 - INFO - Job: token_d365 | Next: 2025-09-17 14:50:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:45:29,910 - INFO - Job: clientes | Next: 2025-09-17 14:56:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:45:29,910 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:45:29,910 - INFO - Job: productos | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:45:29,910 - INFO - Job: stock_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:45:29,910 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:45:29,911 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:45:29,911 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:45:29,911 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:45:29,911 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:46:31,679 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:46:31,686 - INFO - Job: alive | Next: 2025-09-17 14:50:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:46:31,686 - INFO - Job: token_d365 | Next: 2025-09-17 14:50:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:46:31,687 - INFO - Job: clientes | Next: 2025-09-17 14:56:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:46:31,687 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:46:31,687 - INFO - Job: productos | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:46:31,687 - INFO - Job: stock_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:46:31,687 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:46:31,687 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:46:31,688 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:46:31,688 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:46:31,688 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:47:33,549 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:47:33,557 - INFO - Job: alive | Next: 2025-09-17 14:50:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:47:33,557 - INFO - Job: token_d365 | Next: 2025-09-17 14:50:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:47:33,557 - INFO - Job: clientes | Next: 2025-09-17 14:56:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:47:33,557 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:47:33,557 - INFO - Job: productos | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:47:33,558 - INFO - Job: stock_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:47:33,558 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:47:33,558 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:47:33,558 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:47:33,558 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:47:33,559 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:48:35,299 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:48:35,309 - INFO - Job: alive | Next: 2025-09-17 14:50:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:48:35,309 - INFO - Job: token_d365 | Next: 2025-09-17 14:50:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:48:35,309 - INFO - Job: clientes | Next: 2025-09-17 14:56:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:48:35,310 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:48:35,310 - INFO - Job: productos | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:48:35,310 - INFO - Job: stock_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:48:35,310 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:48:35,311 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:48:35,311 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:48:35,311 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:48:35,311 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:49:37,380 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:49:37,390 - INFO - Job: alive | Next: 2025-09-17 14:50:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:49:37,390 - INFO - Job: token_d365 | Next: 2025-09-17 14:50:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:49:37,390 - INFO - Job: clientes | Next: 2025-09-17 14:56:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:49:37,390 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:49:37,391 - INFO - Job: productos | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:49:37,391 - INFO - Job: stock_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:49:37,391 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:49:37,391 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:49:37,391 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:49:37,391 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:49:37,392 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:50:39,238 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:50:39,251 - INFO - Job: alive | Next: 2025-09-17 14:55:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:50:39,251 - INFO - Job: clientes | Next: 2025-09-17 14:56:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:50:39,252 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:50:39,252 - INFO - Job: productos | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:50:39,253 - INFO - Job: stock_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:50:39,253 - INFO - Job: token_d365 | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:50:39,253 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:50:39,254 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:50:39,254 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:50:39,255 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:50:39,255 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:51:41,335 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:51:41,345 - INFO - Job: alive | Next: 2025-09-17 14:55:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:51:41,345 - INFO - Job: clientes | Next: 2025-09-17 14:56:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:51:41,345 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:51:41,345 - INFO - Job: productos | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:51:41,346 - INFO - Job: stock_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:51:41,346 - INFO - Job: token_d365 | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:51:41,346 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:51:41,346 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:51:41,346 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:51:41,346 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:51:41,347 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:52:43,435 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:52:43,446 - INFO - Job: alive | Next: 2025-09-17 14:55:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:52:43,446 - INFO - Job: clientes | Next: 2025-09-17 14:56:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:52:43,447 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:52:43,447 - INFO - Job: productos | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:52:43,447 - INFO - Job: stock_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:52:43,448 - INFO - Job: token_d365 | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:52:43,448 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:52:43,448 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:52:43,449 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:52:43,449 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:52:43,449 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:53:45,377 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:53:45,390 - INFO - Job: alive | Next: 2025-09-17 14:55:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:53:45,390 - INFO - Job: clientes | Next: 2025-09-17 14:56:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:53:45,391 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:53:45,391 - INFO - Job: productos | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:53:45,391 - INFO - Job: stock_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:53:45,392 - INFO - Job: token_d365 | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:53:45,392 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:53:45,392 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:53:45,392 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:53:45,393 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:53:45,393 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:54:47,578 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:54:47,586 - INFO - Job: alive | Next: 2025-09-17 14:55:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:54:47,587 - INFO - Job: clientes | Next: 2025-09-17 14:56:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:54:47,587 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:54:47,587 - INFO - Job: productos | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:54:47,587 - INFO - Job: stock_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:54:47,588 - INFO - Job: token_d365 | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:54:47,588 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:54:47,588 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:54:47,589 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:54:47,590 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:54:47,590 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:55:49,573 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:55:49,585 - INFO - Job: clientes | Next: 2025-09-17 14:56:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:55:49,585 - INFO - Job: alive | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:55:49,586 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:55:49,586 - INFO - Job: productos | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:55:49,587 - INFO - Job: stock_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:55:49,587 - INFO - Job: token_d365 | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:55:49,587 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:55:49,587 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:55:49,588 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:55:49,588 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:55:49,588 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:56:51,401 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:56:51,410 - INFO - Job: alive | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:56:51,410 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:56:51,410 - INFO - Job: clientes | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:56:51,411 - INFO - Job: productos | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:56:51,411 - INFO - Job: stock_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:56:51,411 - INFO - Job: token_d365 | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:56:51,411 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:56:51,411 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:56:51,412 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:56:51,412 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:56:51,412 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:57:53,464 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:57:53,473 - INFO - Job: alive | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:57:53,473 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:57:53,473 - INFO - Job: clientes | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:57:53,473 - INFO - Job: productos | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:57:53,474 - INFO - Job: stock_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:57:53,474 - INFO - Job: token_d365 | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:57:53,475 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:57:53,475 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:57:53,475 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:57:53,476 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:57:53,476 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:58:55,215 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:58:55,224 - INFO - Job: alive | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:58:55,224 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:58:55,224 - INFO - Job: clientes | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:58:55,225 - INFO - Job: productos | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:58:55,225 - INFO - Job: stock_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:58:55,225 - INFO - Job: token_d365 | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:58:55,225 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:58:55,225 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:58:55,226 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:58:55,226 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:58:55,226 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 14:59:57,014 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 14:59:57,025 - INFO - Job: alive | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 14:59:57,025 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 14:59:57,026 - INFO - Job: clientes | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 14:59:57,026 - INFO - Job: productos | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:59:57,026 - INFO - Job: stock_fabric | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 14:59:57,026 - INFO - Job: token_d365 | Next: 2025-09-17 15:00:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 14:59:57,027 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 14:59:57,027 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 14:59:57,027 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 14:59:57,027 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 14:59:57,028 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:00:59,026 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:00:59,035 - INFO - Job: alive | Next: 2025-09-17 15:05:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:00:59,035 - INFO - Job: token_d365 | Next: 2025-09-17 15:10:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:00:59,035 - INFO - Job: clientes | Next: 2025-09-17 15:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:00:59,036 - INFO - Job: productos | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:00:59,036 - INFO - Job: stock_fabric | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:00:59,036 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:00:59,036 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:00:59,037 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:00:59,037 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:00:59,037 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:00:59,038 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:02:00,920 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:02:00,927 - INFO - Job: alive | Next: 2025-09-17 15:05:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:02:00,928 - INFO - Job: token_d365 | Next: 2025-09-17 15:10:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:02:00,928 - INFO - Job: clientes | Next: 2025-09-17 15:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:02:00,928 - INFO - Job: productos | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:02:00,928 - INFO - Job: stock_fabric | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:02:00,928 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:02:00,929 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:02:00,929 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:02:00,929 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:02:00,929 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:02:00,929 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:03:02,708 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:03:02,719 - INFO - Job: alive | Next: 2025-09-17 15:05:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:03:02,720 - INFO - Job: token_d365 | Next: 2025-09-17 15:10:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:03:02,720 - INFO - Job: clientes | Next: 2025-09-17 15:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:03:02,720 - INFO - Job: productos | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:03:02,721 - INFO - Job: stock_fabric | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:03:02,721 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:03:02,721 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:03:02,721 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:03:02,722 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:03:02,722 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:03:02,722 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:04:04,576 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:04:04,584 - INFO - Job: alive | Next: 2025-09-17 15:05:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:04:04,584 - INFO - Job: token_d365 | Next: 2025-09-17 15:10:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:04:04,585 - INFO - Job: clientes | Next: 2025-09-17 15:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:04:04,585 - INFO - Job: productos | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:04:04,585 - INFO - Job: stock_fabric | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:04:04,586 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:04:04,586 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:04:04,586 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:04:04,586 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:04:04,587 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:04:04,587 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:05:06,718 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:05:06,729 - INFO - Job: alive | Next: 2025-09-17 15:10:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:05:06,729 - INFO - Job: token_d365 | Next: 2025-09-17 15:10:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:05:06,729 - INFO - Job: clientes | Next: 2025-09-17 15:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:05:06,730 - INFO - Job: productos | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:05:06,730 - INFO - Job: stock_fabric | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:05:06,730 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:05:06,730 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:05:06,730 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:05:06,731 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:05:06,731 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:05:06,731 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:06:09,445 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:06:09,469 - INFO - Job: alive | Next: 2025-09-17 15:10:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:06:09,469 - INFO - Job: token_d365 | Next: 2025-09-17 15:10:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:06:09,470 - INFO - Job: clientes | Next: 2025-09-17 15:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:06:09,470 - INFO - Job: productos | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:06:09,471 - INFO - Job: stock_fabric | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:06:09,471 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:06:09,472 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:06:09,472 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:06:09,473 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:06:09,473 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:06:09,474 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:07:12,266 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:07:12,282 - INFO - Job: alive | Next: 2025-09-17 15:10:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:07:12,282 - INFO - Job: token_d365 | Next: 2025-09-17 15:10:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:07:12,283 - INFO - Job: clientes | Next: 2025-09-17 15:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:07:12,283 - INFO - Job: productos | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:07:12,283 - INFO - Job: stock_fabric | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:07:12,284 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:07:12,284 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:07:12,284 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:07:12,285 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:07:12,285 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:07:12,285 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:08:14,384 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:08:14,395 - INFO - Job: alive | Next: 2025-09-17 15:10:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:08:14,395 - INFO - Job: token_d365 | Next: 2025-09-17 15:10:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:08:14,395 - INFO - Job: clientes | Next: 2025-09-17 15:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:08:14,395 - INFO - Job: productos | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:08:14,395 - INFO - Job: stock_fabric | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:08:14,396 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:08:14,396 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:08:14,396 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:08:14,397 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:08:14,397 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:08:14,397 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:09:16,339 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:09:16,347 - INFO - Job: alive | Next: 2025-09-17 15:10:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:09:16,348 - INFO - Job: token_d365 | Next: 2025-09-17 15:10:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:09:16,348 - INFO - Job: clientes | Next: 2025-09-17 15:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:09:16,348 - INFO - Job: productos | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:09:16,349 - INFO - Job: stock_fabric | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:09:16,349 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:09:16,349 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:09:16,349 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:09:16,350 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:09:16,350 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:09:16,350 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:10:18,316 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:10:18,324 - INFO - Job: clientes | Next: 2025-09-17 15:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:10:18,324 - INFO - Job: alive | Next: 2025-09-17 15:15:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:10:18,324 - INFO - Job: productos | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:10:18,325 - INFO - Job: stock_fabric | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:10:18,325 - INFO - Job: token_d365 | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:10:18,325 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:10:18,325 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:10:18,325 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:10:18,325 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:10:18,325 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:10:18,326 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:11:20,479 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:11:20,489 - INFO - Job: clientes | Next: 2025-09-17 15:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:11:20,489 - INFO - Job: alive | Next: 2025-09-17 15:15:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:11:20,489 - INFO - Job: productos | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:11:20,489 - INFO - Job: stock_fabric | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:11:20,490 - INFO - Job: token_d365 | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:11:20,490 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:11:20,490 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:11:20,490 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:11:20,490 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:11:20,491 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:11:20,492 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:12:22,753 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:12:22,766 - INFO - Job: clientes | Next: 2025-09-17 15:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:12:22,767 - INFO - Job: alive | Next: 2025-09-17 15:15:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:12:22,767 - INFO - Job: productos | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:12:22,768 - INFO - Job: stock_fabric | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:12:22,768 - INFO - Job: token_d365 | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:12:22,768 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:12:22,769 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:12:22,769 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:12:22,769 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:12:22,769 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:12:22,770 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:13:25,657 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:13:25,669 - INFO - Job: clientes | Next: 2025-09-17 15:14:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:13:25,670 - INFO - Job: alive | Next: 2025-09-17 15:15:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:13:25,670 - INFO - Job: productos | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:13:25,671 - INFO - Job: stock_fabric | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:13:25,671 - INFO - Job: token_d365 | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:13:25,671 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:13:25,672 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:13:25,672 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:13:25,672 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:13:25,673 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:13:25,673 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:14:27,657 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:14:27,664 - INFO - Job: alive | Next: 2025-09-17 15:15:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:14:27,665 - INFO - Job: productos | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:14:27,665 - INFO - Job: stock_fabric | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:14:27,665 - INFO - Job: token_d365 | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:14:27,665 - INFO - Job: clientes | Next: 2025-09-17 15:28:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:14:27,665 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:14:27,666 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:14:27,666 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:14:27,666 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:14:27,666 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:14:27,667 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:15:30,078 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:15:30,091 - INFO - Job: alive | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:15:30,091 - INFO - Job: productos | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:15:30,091 - INFO - Job: stock_fabric | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:15:30,092 - INFO - Job: token_d365 | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:15:30,092 - INFO - Job: clientes | Next: 2025-09-17 15:28:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:15:30,092 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:15:30,093 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:15:30,093 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:15:30,094 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:15:30,094 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:15:30,094 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:16:31,983 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:16:31,993 - INFO - Job: alive | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:16:31,993 - INFO - Job: productos | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:16:31,993 - INFO - Job: stock_fabric | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:16:31,993 - INFO - Job: token_d365 | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:16:31,994 - INFO - Job: clientes | Next: 2025-09-17 15:28:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:16:31,994 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:16:31,994 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:16:31,994 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:16:31,994 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:16:31,994 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:16:31,995 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:17:34,001 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:17:34,012 - INFO - Job: alive | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:17:34,012 - INFO - Job: productos | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:17:34,012 - INFO - Job: stock_fabric | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:17:34,013 - INFO - Job: token_d365 | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:17:34,013 - INFO - Job: clientes | Next: 2025-09-17 15:28:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:17:34,013 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:17:34,013 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:17:34,014 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:17:34,014 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:17:34,014 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:17:34,015 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:18:35,967 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:18:35,978 - INFO - Job: alive | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:18:35,979 - INFO - Job: productos | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:18:35,979 - INFO - Job: stock_fabric | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:18:35,980 - INFO - Job: token_d365 | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:18:35,980 - INFO - Job: clientes | Next: 2025-09-17 15:28:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:18:35,980 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:18:35,980 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:18:35,981 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:18:35,981 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:18:35,981 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:18:35,981 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:19:37,889 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:19:37,900 - INFO - Job: alive | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:19:37,900 - INFO - Job: productos | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:19:37,900 - INFO - Job: stock_fabric | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:19:37,900 - INFO - Job: token_d365 | Next: 2025-09-17 15:20:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:19:37,901 - INFO - Job: clientes | Next: 2025-09-17 15:28:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:19:37,901 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:19:37,901 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:19:37,901 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:19:37,901 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:19:37,902 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:19:37,902 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:20:41,804 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:20:41,817 - INFO - Job: alive | Next: 2025-09-17 15:25:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:20:41,818 - INFO - Job: clientes | Next: 2025-09-17 15:28:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:20:41,819 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:20:41,819 - INFO - Job: token_d365 | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:20:41,820 - INFO - Job: productos | Next: 2025-09-17 15:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:20:41,820 - INFO - Job: stock_fabric | Next: 2025-09-17 15:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:20:41,821 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:20:41,821 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:20:41,821 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:20:41,822 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:20:41,822 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:21:43,764 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:21:43,773 - INFO - Job: alive | Next: 2025-09-17 15:25:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:21:43,773 - INFO - Job: clientes | Next: 2025-09-17 15:28:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:21:43,773 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:21:43,774 - INFO - Job: token_d365 | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:21:43,774 - INFO - Job: productos | Next: 2025-09-17 15:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:21:43,774 - INFO - Job: stock_fabric | Next: 2025-09-17 15:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:21:43,774 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:21:43,774 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:21:43,774 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:21:43,775 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:21:43,775 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:22:47,773 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:22:47,788 - INFO - Job: alive | Next: 2025-09-17 15:25:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:22:47,789 - INFO - Job: clientes | Next: 2025-09-17 15:28:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:22:47,789 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:22:47,790 - INFO - Job: token_d365 | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:22:47,791 - INFO - Job: productos | Next: 2025-09-17 15:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:22:47,792 - INFO - Job: stock_fabric | Next: 2025-09-17 15:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:22:47,792 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:22:47,793 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:22:47,793 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:22:47,794 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:22:47,794 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:23:50,067 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:23:50,078 - INFO - Job: alive | Next: 2025-09-17 15:25:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:23:50,078 - INFO - Job: clientes | Next: 2025-09-17 15:28:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:23:50,078 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:23:50,078 - INFO - Job: token_d365 | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:23:50,078 - INFO - Job: productos | Next: 2025-09-17 15:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:23:50,078 - INFO - Job: stock_fabric | Next: 2025-09-17 15:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:23:50,079 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:23:50,079 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:23:50,079 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:23:50,079 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:23:50,080 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:24:52,757 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:24:52,770 - INFO - Job: alive | Next: 2025-09-17 15:25:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:24:52,771 - INFO - Job: clientes | Next: 2025-09-17 15:28:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:24:52,771 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:24:52,771 - INFO - Job: token_d365 | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:24:52,772 - INFO - Job: productos | Next: 2025-09-17 15:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:24:52,773 - INFO - Job: stock_fabric | Next: 2025-09-17 15:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:24:52,773 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:24:52,774 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:24:52,774 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:24:52,775 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:24:52,775 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:25:56,489 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:25:56,505 - INFO - Job: clientes | Next: 2025-09-17 15:28:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:25:56,505 - INFO - Job: alive | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:25:56,506 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:25:56,506 - INFO - Job: token_d365 | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:25:56,507 - INFO - Job: productos | Next: 2025-09-17 15:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:25:56,507 - INFO - Job: stock_fabric | Next: 2025-09-17 15:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:25:56,507 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:25:56,508 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:25:56,508 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:25:56,509 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:25:56,509 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:26:58,559 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:26:58,574 - INFO - Job: clientes | Next: 2025-09-17 15:28:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:26:58,574 - INFO - Job: alive | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:26:58,574 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:26:58,575 - INFO - Job: token_d365 | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:26:58,575 - INFO - Job: productos | Next: 2025-09-17 15:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:26:58,575 - INFO - Job: stock_fabric | Next: 2025-09-17 15:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:26:58,576 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:26:58,576 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:26:58,576 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:26:58,577 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:26:58,577 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:28:00,573 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:28:00,582 - INFO - Job: alive | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:28:00,583 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:28:00,583 - INFO - Job: token_d365 | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:28:00,584 - INFO - Job: productos | Next: 2025-09-17 15:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:28:00,584 - INFO - Job: stock_fabric | Next: 2025-09-17 15:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:28:00,584 - INFO - Job: clientes | Next: 2025-09-17 15:42:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:28:00,584 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:28:00,585 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:28:00,585 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:28:00,585 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:28:00,585 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:29:02,553 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:29:02,561 - INFO - Job: alive | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:29:02,561 - INFO - Job: atributos_fabric | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:29:02,561 - INFO - Job: token_d365 | Next: 2025-09-17 15:30:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:29:02,562 - INFO - Job: productos | Next: 2025-09-17 15:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:29:02,562 - INFO - Job: stock_fabric | Next: 2025-09-17 15:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:29:02,562 - INFO - Job: clientes | Next: 2025-09-17 15:42:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:29:02,562 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:29:02,562 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:29:02,562 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:29:02,562 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:29:02,563 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:30:04,345 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:30:04,354 - INFO - Job: alive | Next: 2025-09-17 15:35:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:30:04,354 - INFO - Job: productos | Next: 2025-09-17 15:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:30:04,354 - INFO - Job: stock_fabric | Next: 2025-09-17 15:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:30:04,355 - INFO - Job: token_d365 | Next: 2025-09-17 15:40:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:30:04,355 - INFO - Job: clientes | Next: 2025-09-17 15:42:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:30:04,355 - INFO - Job: atributos_fabric | Next: 2025-09-17 16:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:30:04,355 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:30:04,355 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:30:04,355 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:30:04,356 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:30:04,356 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:31:06,199 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:31:06,209 - INFO - Job: alive | Next: 2025-09-17 15:35:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:31:06,209 - INFO - Job: productos | Next: 2025-09-17 15:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:31:06,210 - INFO - Job: stock_fabric | Next: 2025-09-17 15:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:31:06,210 - INFO - Job: token_d365 | Next: 2025-09-17 15:40:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:31:06,210 - INFO - Job: clientes | Next: 2025-09-17 15:42:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:31:06,210 - INFO - Job: atributos_fabric | Next: 2025-09-17 16:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:31:06,211 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:31:06,211 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:31:06,211 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:31:06,212 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:31:06,212 - INFO - Bootstrap ya realizado anteriormente.
+2025-09-17 15:32:08,185 - INFO - Iniciando scheduler/background jobs...
+2025-09-17 15:32:08,201 - INFO - Job: alive | Next: 2025-09-17 15:35:00-03:00 | Trigger: cron[minute='*/5']
+2025-09-17 15:32:08,201 - INFO - Job: productos | Next: 2025-09-17 15:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:32:08,202 - INFO - Job: stock_fabric | Next: 2025-09-17 15:40:00-03:00 | Trigger: cron[minute='*/20']
+2025-09-17 15:32:08,202 - INFO - Job: token_d365 | Next: 2025-09-17 15:40:00-03:00 | Trigger: cron[minute='*/10']
+2025-09-17 15:32:08,203 - INFO - Job: clientes | Next: 2025-09-17 15:42:00-03:00 | Trigger: cron[minute='*/14']
+2025-09-17 15:32:08,203 - INFO - Job: atributos_fabric | Next: 2025-09-17 16:00:00-03:00 | Trigger: cron[minute='*/30']
+2025-09-17 15:32:08,204 - INFO - Job: empleados_fabric | Next: 2025-09-18 07:00:00-03:00 | Trigger: cron[hour='7']
+2025-09-17 15:32:08,204 - INFO - Job: grupos_cumplimiento | Next: 2025-09-20 22:00:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='0']
+2025-09-17 15:32:08,204 - INFO - Job: datos_tiendas | Next: 2025-09-20 22:30:00-03:00 | Trigger: cron[day_of_week='sat', hour='22', minute='30']
+2025-09-17 15:32:08,205 - INFO - Job: codigos_postales | Next: 2025-10-01 05:15:00-03:00 | Trigger: cron[day='1', hour='5', minute='15']
+2025-09-17 15:32:08,205 - INFO - Bootstrap ya realizado anteriormente.

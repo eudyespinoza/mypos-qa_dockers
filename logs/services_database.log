@@ -17253,3 +17253,194 @@
 2025-09-15 18:05:15,730 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
 2025-09-15 18:06:17,576 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
 2025-09-15 18:06:17,577 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:06:51,122 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:06:51,122 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:06:53,000 - ERROR - Error al conectar con la base de datos /data/services_db/misc.db: unable to open database file
+2025-09-17 14:06:58,913 - ERROR - Error al conectar con la base de datos /data/services_db/grupos_cumplimiento.db: unable to open database file
+2025-09-17 14:06:59,086 - ERROR - Error al conectar con la base de datos /data/services_db/store_data.db: unable to open database file
+2025-09-17 14:07:03,755 - ERROR - Error al conectar con la base de datos /data/services_db/stock.db: unable to open database file
+2025-09-17 14:07:03,935 - ERROR - Error al conectar con la base de datos /data/services_db/stock.db: unable to open database file
+2025-09-17 14:07:05,532 - ERROR - Error al conectar con la base de datos /data/services_db/empleados.db: unable to open database file
+2025-09-17 14:07:05,700 - ERROR - Error al conectar con la base de datos /data/services_db/empleados.db: unable to open database file
+2025-09-17 14:07:10,411 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:07:10,595 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:07:25,170 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:07:25,171 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:07:27,692 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:07:27,693 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:07:29,868 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:07:29,868 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:07:32,308 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:07:32,309 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:07:35,664 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:07:35,665 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:07:40,559 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:07:40,559 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:07:49,309 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:07:49,309 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:08:03,948 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:08:03,949 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:08:31,371 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:08:31,372 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:09:24,255 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:09:24,255 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:10:26,032 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:10:26,033 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:11:27,934 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:11:27,935 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:12:29,602 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:12:29,603 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:13:31,263 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:13:31,264 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:14:33,445 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:14:33,446 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:15:35,270 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:15:35,271 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:16:37,176 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:16:37,177 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:17:39,304 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:17:39,305 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:18:41,361 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:18:41,362 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:19:43,145 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:19:43,146 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:20:45,086 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:20:45,087 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:21:47,070 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:21:47,072 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:22:48,872 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:22:48,873 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:23:50,902 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:23:50,903 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:24:52,646 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:24:52,646 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:25:54,497 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:25:54,498 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:26:56,340 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:26:56,341 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:27:58,163 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:27:58,164 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:28:59,961 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:28:59,961 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:30:01,744 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:30:01,745 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:31:03,662 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:31:03,663 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:32:05,454 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:32:05,455 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:33:07,563 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:33:07,563 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:34:09,418 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:34:09,419 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:35:11,154 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:35:11,155 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:36:13,060 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:36:13,061 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:37:14,910 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:37:14,910 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:38:16,862 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:38:16,863 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:39:18,614 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:39:18,615 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:40:20,392 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:40:20,393 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:41:22,173 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:41:22,174 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:42:23,812 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:42:23,813 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:43:25,599 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:43:25,600 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:44:27,567 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:44:27,568 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:45:29,738 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:45:29,739 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:46:31,514 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:46:31,515 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:47:33,363 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:47:33,364 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:48:35,141 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:48:35,142 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:49:37,207 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:49:37,208 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:50:39,037 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:50:39,037 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:51:41,171 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:51:41,171 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:52:43,187 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:52:43,188 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:53:45,216 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:53:45,217 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:54:47,375 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:54:47,376 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:55:49,370 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:55:49,371 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:56:51,240 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:56:51,240 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:57:53,301 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:57:53,302 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:58:55,072 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:58:55,073 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 14:59:56,858 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 14:59:56,859 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:00:58,863 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:00:58,864 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:02:00,769 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:02:00,770 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:03:02,543 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:03:02,544 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:04:04,433 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:04:04,434 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:05:06,538 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:05:06,539 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:06:09,230 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:06:09,231 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:07:12,029 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:07:12,030 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:08:14,203 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:08:14,204 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:09:16,178 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:09:16,178 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:10:18,148 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:10:18,149 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:11:20,296 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:11:20,297 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:12:22,539 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:12:22,540 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:13:25,404 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:13:25,405 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:14:27,486 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:14:27,487 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:15:29,866 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:15:29,867 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:16:31,826 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:16:31,827 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:17:33,819 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:17:33,819 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:18:35,791 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:18:35,792 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:19:37,725 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:19:37,726 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:20:41,474 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:20:41,474 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:21:43,585 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:21:43,586 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:22:47,400 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:22:47,404 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:23:49,865 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:23:49,866 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:24:52,531 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:24:52,532 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:25:56,266 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:25:56,267 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:26:58,362 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:26:58,363 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:28:00,411 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:28:00,412 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:29:02,406 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:29:02,406 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:30:04,187 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:30:04,188 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:31:06,044 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:31:06,044 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file
+2025-09-17 15:32:07,999 - WARNING - No se pudo aplicar locale es_AR.UTF-8: unsupported locale setting
+2025-09-17 15:32:07,999 - ERROR - Error al conectar con la base de datos /data/services_db/atributos.db: unable to open database file

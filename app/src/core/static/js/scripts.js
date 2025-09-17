@@ -3099,11 +3099,40 @@ function openPaymentSimulator() {
   const totalStr = document.getElementById('cartTotalFloat')?.textContent || '0';
   const total = parseFloat(totalStr.replace(/\./g, '').replace(',', '.')) || 0;
   if (!total || total <= 0) {
-    try { showToast('info', 'Agregá productos al carrito para simular pagos.'); } catch(_) {}
+    try { showToast('info', 'Agrega productos al carrito para simular pagos.'); } catch(_) {}
     return;
   }
   const base = (window.SIMULATOR_EXT_URL || window.SIMULATOR_V5_URL || '/maestros/simulador/').trim() || '/maestros/simulador/';
-  const url = base + (base.includes('?') ? '&' : '?') + `total=${total.toFixed(2)}&ts=${Date.now()}`;
+  const url = base + (base.includes('?') ? '&' : '?') + 'total=' + total.toFixed(2) + '&ts=' + Date.now();
+  const modalEl = document.getElementById('paymentSimulatorModal');
+  const frame = document.getElementById('paymentSimulatorFrame');
+  if (modalEl && frame && typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+    frame.src = url;
+    try {
+      const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+      modal.show();
+    } catch (err) {
+      console.error('No se pudo abrir el modal del simulador:', err);
+      window.open(url, '_blank');
+      return;
+    }
+    const pushAmount = () => {
+      try {
+        const win = frame.contentWindow;
+        if (!win) {
+          return;
+        }
+        if (typeof win.setCartAmount === 'function') {
+          win.setCartAmount(total);
+        }
+        win.postMessage({ type: 'set_cart_amount', cart_amount: total }, '*');
+      } catch (_) {}
+    };
+    frame.addEventListener('load', pushAmount, { once: true });
+    setTimeout(pushAmount, 200);
+    setTimeout(pushAmount, 600);
+    return;
+  }
   const win = window.open(url, '_blank');
   if (win) {
     const pushAmount = () => {
@@ -3112,6 +3141,7 @@ function openPaymentSimulator() {
     setTimeout(pushAmount, 400);
   }
 }
+
 
 
 function toggleCartButtonDetails() {
