@@ -249,3 +249,220 @@
 2025-09-12 09:42:10,351 - INFO - Caché clientes actualizada y memoria invalidada.
 2025-09-12 09:42:11,591 - INFO - clientes.parquet descargado en /app/services/cache/clientes_cache.parquet
 2025-09-12 09:42:11,593 - INFO - Caché clientes actualizada y memoria invalidada.
+2025-09-12 21:25:19,613 - INFO - Descargando productos.parquet desde URL...
+2025-09-12 21:25:19,614 - INFO - Descargando clientes.parquet desde URL...
+2025-09-12 21:25:23,768 - ERROR - Error al descargar productos.parquet: [Errno 13] Permission denied: '/data/cache/productos_cache.parquet'
+Traceback (most recent call last):
+  File "/app/services/caching.py", line 66, in _descargar
+    with open(destino, "wb") as f:
+         ^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/data/cache/productos_cache.parquet'
+2025-09-12 21:25:31,580 - ERROR - Error actualizar_cache_productos: [Errno 13] Permission denied: '/data/cache/productos_cache.parquet'
+Traceback (most recent call last):
+  File "/app/services/caching.py", line 110, in actualizar_cache_productos
+    _descargar(PRODUCTOS_PARQUET_URL, CACHE_FILE_PRODUCTOS, "productos.parquet")
+  File "/app/services/caching.py", line 66, in _descargar
+    with open(destino, "wb") as f:
+         ^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/data/cache/productos_cache.parquet'
+2025-09-12 21:25:31,586 - INFO - Obteniendo padrón de códigos postales desde Fabric...
+2025-09-12 21:25:32,048 - INFO - Obteniendo stock (services.database.obtener_stock) para cache...
+2025-09-12 21:25:32,050 - ERROR - Error actualizar_cache_stock: unable to open database file
+Traceback (most recent call last):
+  File "/app/services/caching.py", line 130, in actualizar_cache_stock
+    stock_data = obtener_stock(formateado=False)  # <<< NUMÉRICO
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 433, in obtener_stock
+    with conectar_db("stock") as conexion:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-12 21:25:32,294 - ERROR - Error al descargar clientes.parquet: [Errno 13] Permission denied: '/data/cache/clientes_cache.parquet'
+Traceback (most recent call last):
+  File "/app/services/caching.py", line 66, in _descargar
+    with open(destino, "wb") as f:
+         ^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/data/cache/clientes_cache.parquet'
+2025-09-12 21:25:34,333 - INFO - Obteniendo empleados (services.database.obtener_empleados) para cache...
+2025-09-12 21:25:34,334 - ERROR - Error actualizar_cache_empleados: unable to open database file
+Traceback (most recent call last):
+  File "/app/services/caching.py", line 152, in actualizar_cache_empleados
+    empleados = obtener_empleados()
+                ^^^^^^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 729, in obtener_empleados
+    with conectar_db("empleados") as conexion:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-12 21:25:38,233 - ERROR - Error actualizar_cache_codigos_postales: [Errno 13] Failed to open local file '/data/cache/codigos_postales_cache.parquet'. Detail: [errno 13] Permission denied
+Traceback (most recent call last):
+  File "/app/services/caching.py", line 206, in actualizar_cache_codigos_postales
+    pq.write_table(table, CACHE_FILE_CODIGOS_POSTALES)
+  File "/usr/local/lib/python3.12/site-packages/pyarrow/parquet/core.py", line 1957, in write_table
+    with ParquetWriter(
+         ^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pyarrow/parquet/core.py", line 1064, in __init__
+    sink = self.file_handle = filesystem.open_output_stream(
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "pyarrow/_fs.pyx", line 912, in pyarrow._fs.FileSystem.open_output_stream
+  File "pyarrow/error.pxi", line 155, in pyarrow.lib.pyarrow_internal_check_status
+  File "pyarrow/error.pxi", line 92, in pyarrow.lib.check_status
+PermissionError: [Errno 13] Failed to open local file '/data/cache/codigos_postales_cache.parquet'. Detail: [errno 13] Permission denied
+2025-09-12 21:25:38,257 - INFO - Obteniendo atributos (services.database.obtener_todos_atributos) para cache...
+2025-09-12 21:25:38,258 - ERROR - Error actualizar_cache_atributos: unable to open database file
+Traceback (most recent call last):
+  File "/app/services/caching.py", line 173, in actualizar_cache_atributos
+    atributos = obtener_todos_atributos()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 785, in obtener_todos_atributos
+    with conectar_db("atributos") as conexion:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-12 21:25:39,510 - ERROR - Error actualizar_cache_clientes: [Errno 13] Permission denied: '/data/cache/clientes_cache.parquet'
+Traceback (most recent call last):
+  File "/app/services/caching.py", line 120, in actualizar_cache_clientes
+    _descargar(CLIENTES_PARQUET_URL, CACHE_FILE_CLIENTES, "clientes.parquet")
+  File "/app/services/caching.py", line 66, in _descargar
+    with open(destino, "wb") as f:
+         ^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/data/cache/clientes_cache.parquet'
+2025-09-15 11:22:00,285 - INFO - Descargando productos.parquet desde URL...
+2025-09-15 11:22:00,285 - INFO - Descargando clientes.parquet desde URL...
+2025-09-15 11:22:04,667 - ERROR - Error al descargar productos.parquet: [Errno 13] Permission denied: '/data/cache/productos_cache.parquet'
+Traceback (most recent call last):
+  File "/app/services/caching.py", line 66, in _descargar
+    with open(destino, "wb") as f:
+         ^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/data/cache/productos_cache.parquet'
+2025-09-15 11:22:12,339 - ERROR - Error actualizar_cache_productos: [Errno 13] Permission denied: '/data/cache/productos_cache.parquet'
+Traceback (most recent call last):
+  File "/app/services/caching.py", line 110, in actualizar_cache_productos
+    _descargar(PRODUCTOS_PARQUET_URL, CACHE_FILE_PRODUCTOS, "productos.parquet")
+  File "/app/services/caching.py", line 66, in _descargar
+    with open(destino, "wb") as f:
+         ^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/data/cache/productos_cache.parquet'
+2025-09-15 11:22:12,722 - INFO - Obteniendo padrón de códigos postales desde Fabric...
+2025-09-15 11:22:12,855 - ERROR - Error al descargar clientes.parquet: [Errno 13] Permission denied: '/data/cache/clientes_cache.parquet'
+Traceback (most recent call last):
+  File "/app/services/caching.py", line 66, in _descargar
+    with open(destino, "wb") as f:
+         ^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/data/cache/clientes_cache.parquet'
+2025-09-15 11:22:13,903 - INFO - Obteniendo stock (services.database.obtener_stock) para cache...
+2025-09-15 11:22:13,904 - ERROR - Error actualizar_cache_stock: unable to open database file
+Traceback (most recent call last):
+  File "/app/services/caching.py", line 130, in actualizar_cache_stock
+    stock_data = obtener_stock(formateado=False)  # <<< NUMÉRICO
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 433, in obtener_stock
+    with conectar_db("stock") as conexion:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-15 11:22:14,865 - INFO - Obteniendo empleados (services.database.obtener_empleados) para cache...
+2025-09-15 11:22:14,866 - ERROR - Error actualizar_cache_empleados: unable to open database file
+Traceback (most recent call last):
+  File "/app/services/caching.py", line 152, in actualizar_cache_empleados
+    empleados = obtener_empleados()
+                ^^^^^^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 729, in obtener_empleados
+    with conectar_db("empleados") as conexion:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-15 11:22:18,681 - INFO - Obteniendo atributos (services.database.obtener_todos_atributos) para cache...
+2025-09-15 11:22:18,682 - ERROR - Error actualizar_cache_atributos: unable to open database file
+Traceback (most recent call last):
+  File "/app/services/caching.py", line 173, in actualizar_cache_atributos
+    atributos = obtener_todos_atributos()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 785, in obtener_todos_atributos
+    with conectar_db("atributos") as conexion:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+2025-09-15 11:22:19,733 - ERROR - Error actualizar_cache_clientes: [Errno 13] Permission denied: '/data/cache/clientes_cache.parquet'
+Traceback (most recent call last):
+  File "/app/services/caching.py", line 120, in actualizar_cache_clientes
+    _descargar(CLIENTES_PARQUET_URL, CACHE_FILE_CLIENTES, "clientes.parquet")
+  File "/app/services/caching.py", line 66, in _descargar
+    with open(destino, "wb") as f:
+         ^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/data/cache/clientes_cache.parquet'
+2025-09-15 11:22:21,203 - ERROR - Error actualizar_cache_codigos_postales: [Errno 13] Failed to open local file '/data/cache/codigos_postales_cache.parquet'. Detail: [errno 13] Permission denied
+Traceback (most recent call last):
+  File "/app/services/caching.py", line 206, in actualizar_cache_codigos_postales
+    pq.write_table(table, CACHE_FILE_CODIGOS_POSTALES)
+  File "/usr/local/lib/python3.12/site-packages/pyarrow/parquet/core.py", line 1957, in write_table
+    with ParquetWriter(
+         ^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pyarrow/parquet/core.py", line 1064, in __init__
+    sink = self.file_handle = filesystem.open_output_stream(
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "pyarrow/_fs.pyx", line 912, in pyarrow._fs.FileSystem.open_output_stream
+  File "pyarrow/error.pxi", line 155, in pyarrow.lib.pyarrow_internal_check_status
+  File "pyarrow/error.pxi", line 92, in pyarrow.lib.check_status
+PermissionError: [Errno 13] Failed to open local file '/data/cache/codigos_postales_cache.parquet'. Detail: [errno 13] Permission denied
+2025-09-15 12:40:00,087 - INFO - Descargando productos.parquet desde URL...
+2025-09-15 12:40:19,393 - ERROR - Error al descargar productos.parquet: [Errno 13] Permission denied: '/data/cache/productos_cache.parquet'
+Traceback (most recent call last):
+  File "/app/services/caching.py", line 66, in _descargar
+    with open(destino, "wb") as f:
+         ^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/data/cache/productos_cache.parquet'
+2025-09-15 12:40:30,815 - ERROR - Error actualizar_cache_productos: [Errno 13] Permission denied: '/data/cache/productos_cache.parquet'
+Traceback (most recent call last):
+  File "/app/services/caching.py", line 110, in actualizar_cache_productos
+    _descargar(PRODUCTOS_PARQUET_URL, CACHE_FILE_PRODUCTOS, "productos.parquet")
+  File "/app/services/caching.py", line 66, in _descargar
+    with open(destino, "wb") as f:
+         ^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/data/cache/productos_cache.parquet'
+2025-09-15 12:40:53,504 - INFO - Obteniendo stock (services.database.obtener_stock) para cache...
+2025-09-15 12:40:53,505 - ERROR - Error actualizar_cache_stock: unable to open database file
+Traceback (most recent call last):
+  File "/app/services/caching.py", line 130, in actualizar_cache_stock
+    stock_data = obtener_stock(formateado=False)  # <<< NUMÉRICO
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 433, in obtener_stock
+    with conectar_db("stock") as conexion:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file

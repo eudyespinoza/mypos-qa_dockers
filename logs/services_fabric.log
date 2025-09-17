@@ -160,3 +160,78 @@
 2025-09-12 09:40:00,014 - ERROR - No se pudo conectar a la base de datos de Fabric.
 2025-09-12 09:40:00,014 - ERROR - No se pudo establecer conexión con ninguno de los métodos de autenticación.
 2025-09-12 09:40:00,014 - ERROR - No se pudo conectar a la base de datos de Fabric.
+2025-09-12 21:25:26,472 - INFO - Conexión exitosa usando el método de autenticación: aad_password
+2025-09-12 21:25:26,473 - INFO - Ejecutando consulta SQL en Fabric...
+2025-09-12 21:25:26,619 - INFO - Conexión exitosa usando el método de autenticación: aad_password
+2025-09-12 21:25:26,638 - INFO - Conexión exitosa usando el método de autenticación: aad_password
+2025-09-12 21:25:26,830 - ERROR - Error al obtener grupos de cumplimiento de Fabric: unable to open database file
+2025-09-12 21:25:26,994 - INFO - Conexión con Fabric cerrada.
+2025-09-12 21:25:27,878 - INFO - Consulta ejecutada con éxito.
+2025-09-12 21:25:27,878 - INFO - Recuperando los datos de tiendas con fetchall()...
+2025-09-12 21:25:27,880 - INFO - Número de registros recuperados: 235
+2025-09-12 21:25:27,881 - ERROR - Error al obtener datos de tienda de Fabric: unable to open database file
+Traceback (most recent call last):
+  File "/app/services/fabric.py", line 282, in obtener_datos_tiendas
+    total_insertados = agregar_datos_tienda_masivo(productos)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 816, in agregar_datos_tienda_masivo
+    with conectar_db("store_data") as conexion:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+
+2025-09-12 21:25:28,044 - INFO - Conexión con Fabric cerrada.
+2025-09-12 21:25:31,826 - ERROR - Error al obtener stock de Fabric: unable to open database file
+2025-09-12 21:25:32,029 - INFO - Conexión con Fabric cerrada.
+2025-09-12 21:25:33,136 - INFO - Conexión exitosa usando el método de autenticación: aad_password
+2025-09-12 21:25:33,428 - INFO - Conexión exitosa usando el método de autenticación: aad_password
+2025-09-12 21:25:34,165 - ERROR - Error al obtener empleados de Fabric: unable to open database file
+2025-09-12 21:25:34,332 - INFO - Conexión con Fabric cerrada.
+2025-09-12 21:25:35,697 - INFO - Conexión exitosa usando el método de autenticación: aad_password
+2025-09-12 21:25:38,055 - INFO - obtener_codigos_postales_fabric: 20209 registros
+2025-09-12 21:25:38,076 - ERROR - Error al obtener atributos de Fabric: unable to open database file
+2025-09-12 21:25:38,243 - INFO - Conexión con Fabric cerrada.
+2025-09-15 11:22:07,668 - INFO - Conexión exitosa usando el método de autenticación: aad_password
+2025-09-15 11:22:07,836 - INFO - Conexión exitosa usando el método de autenticación: aad_password
+2025-09-15 11:22:07,837 - INFO - Conexión exitosa usando el método de autenticación: aad_password
+2025-09-15 11:22:07,837 - INFO - Ejecutando consulta SQL en Fabric...
+2025-09-15 11:22:08,051 - ERROR - Error al obtener grupos de cumplimiento de Fabric: unable to open database file
+2025-09-15 11:22:08,230 - INFO - Conexión con Fabric cerrada.
+2025-09-15 11:22:09,147 - INFO - Consulta ejecutada con éxito.
+2025-09-15 11:22:09,148 - INFO - Recuperando los datos de tiendas con fetchall()...
+2025-09-15 11:22:09,152 - INFO - Número de registros recuperados: 235
+2025-09-15 11:22:09,154 - ERROR - Error al obtener datos de tienda de Fabric: unable to open database file
+Traceback (most recent call last):
+  File "/app/services/fabric.py", line 282, in obtener_datos_tiendas
+    total_insertados = agregar_datos_tienda_masivo(productos)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 816, in agregar_datos_tienda_masivo
+    with conectar_db("store_data") as conexion:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/app/services/database.py", line 56, in conectar_db
+    conexion = sqlite3.connect(db_path, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file
+
+2025-09-15 11:22:09,317 - INFO - Conexión con Fabric cerrada.
+2025-09-15 11:22:12,717 - INFO - Conexión exitosa usando el método de autenticación: aad_password
+2025-09-15 11:22:13,718 - ERROR - Error al obtener stock de Fabric: unable to open database file
+2025-09-15 11:22:13,887 - INFO - Conexión con Fabric cerrada.
+2025-09-15 11:22:13,930 - INFO - Conexión exitosa usando el método de autenticación: aad_password
+2025-09-15 11:22:14,697 - ERROR - Error al obtener empleados de Fabric: unable to open database file
+2025-09-15 11:22:14,865 - INFO - Conexión con Fabric cerrada.
+2025-09-15 11:22:18,500 - ERROR - Error al obtener atributos de Fabric: unable to open database file
+2025-09-15 11:22:18,645 - INFO - Conexión exitosa usando el método de autenticación: aad_password
+2025-09-15 11:22:18,666 - INFO - Conexión con Fabric cerrada.
+2025-09-15 11:22:21,008 - INFO - obtener_codigos_postales_fabric: 20209 registros
+2025-09-15 12:40:31,752 - INFO - Conexión exitosa usando el método de autenticación: aad_password
+2025-09-15 12:40:53,300 - ERROR - Error al obtener stock de Fabric: unable to open database file
+2025-09-15 12:40:53,469 - INFO - Conexión con Fabric cerrada.
