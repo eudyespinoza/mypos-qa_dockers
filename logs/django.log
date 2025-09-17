@@ -90268,3 +90268,45 @@ Added job "obtener_grupos_cumplimiento_fabric" to job store "default"
 Added job "obtener_datos_tiendas" to job store "default"
 Added job "actualizar_cache_codigos_postales" to job store "default"
 Scheduler started
+Adding job tentatively -- it will be properly scheduled when the scheduler starts
+Adding job tentatively -- it will be properly scheduled when the scheduler starts
+Adding job tentatively -- it will be properly scheduled when the scheduler starts
+Adding job tentatively -- it will be properly scheduled when the scheduler starts
+Adding job tentatively -- it will be properly scheduled when the scheduler starts
+Adding job tentatively -- it will be properly scheduled when the scheduler starts
+Adding job tentatively -- it will be properly scheduled when the scheduler starts
+Adding job tentatively -- it will be properly scheduled when the scheduler starts
+Adding job tentatively -- it will be properly scheduled when the scheduler starts
+Adding job tentatively -- it will be properly scheduled when the scheduler starts
+Added job "start_scheduler_and_jobs.<locals>.<lambda>" to job store "default"
+Added job "actualizar_token_d365" to job store "default"
+Added job "actualizar_cache_clientes" to job store "default"
+Added job "actualizar_cache_productos" to job store "default"
+Added job "start_scheduler_and_jobs.<locals>.<lambda>" to job store "default"
+Added job "start_scheduler_and_jobs.<locals>.<lambda>" to job store "default"
+Added job "start_scheduler_and_jobs.<locals>.<lambda>" to job store "default"
+Added job "obtener_grupos_cumplimiento_fabric" to job store "default"
+Added job "obtener_datos_tiendas" to job store "default"
+Added job "actualizar_cache_codigos_postales" to job store "default"
+Scheduler started
+Adding job tentatively -- it will be properly scheduled when the scheduler starts
+Adding job tentatively -- it will be properly scheduled when the scheduler starts
+Adding job tentatively -- it will be properly scheduled when the scheduler starts
+Adding job tentatively -- it will be properly scheduled when the scheduler starts
+Adding job tentatively -- it will be properly scheduled when the scheduler starts
+Adding job tentatively -- it will be properly scheduled when the scheduler starts
+Adding job tentatively -- it will be properly scheduled when the scheduler starts
+Adding job tentatively -- it will be properly scheduled when the scheduler starts
+Adding job tentatively -- it will be properly scheduled when the scheduler starts
+Adding job tentatively -- it will be properly scheduled when the scheduler starts
+Added job "start_scheduler_and_jobs.<locals>.<lambda>" to job store "default"
+Added job "actualizar_token_d365" to job store "default"
+Added job "actualizar_cache_clientes" to job store "default"
+Added job "actualizar_cache_productos" to job store "default"
+Added job "start_scheduler_and_jobs.<locals>.<lambda>" to job store "default"
+Added job "start_scheduler_and_jobs.<locals>.<lambda>" to job store "default"
+Added job "start_scheduler_and_jobs.<locals>.<lambda>" to job store "default"
+Added job "obtener_grupos_cumplimiento_fabric" to job store "default"
+Added job "obtener_datos_tiendas" to job store "default"
+Added job "actualizar_cache_codigos_postales" to job store "default"
+Scheduler started
