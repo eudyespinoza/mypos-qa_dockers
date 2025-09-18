@@ -23,6 +23,6 @@ http:
 tls:
   certificates:
     # Ajusta los nombres si cambian los archivos copiados en /certs.
-    - certFile: /certs/_.familiabercomat.com.pem
+    - certFile: /certs/_.familiabercomat.com.crt
       keyFile: /certs/_.familiabercomat.com_key.pem
 
