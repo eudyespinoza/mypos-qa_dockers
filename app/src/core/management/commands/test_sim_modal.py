@@ -40,9 +40,9 @@ class Command(BaseCommand):
 
         html = resp.content.decode("utf-8", errors="ignore")
         checks = {
-            "modal container": 'id="modalSimV5"' in html,
-            "iframe": 'id="simV5Frame"' in html,
-            "onclick button": 'onclick="openExternalSimulator()"' in html,
+            "modal container": 'id="paymentSimulatorModal"' in html,
+            "inline markup": 'id="linesTable"' in html,
+            "onclick button": 'openPaymentSimulator()' in html,
             "modal descuentos": 'id="modalDescuentos"' in html,
             "modal logistica": 'id="modalLogistica"' in html,
             "modal cantidad": 'id="quantityModalRetail"' in html,

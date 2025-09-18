@@ -472,83 +472,87 @@ function _cartTotalForSimulator() {
   } catch(_){}
   return 0;
 }
+function openPaymentSimulator(){
+  const total = Number(_cartTotalForSimulator());
+  if (!total || total <= 0) {
+    try {
+      if (typeof showToast === 'function') {
+        showToast('info', 'Agrega productos al carrito para simular pagos.');
+      } else if (typeof toast === 'function') {
+        toast('Agrega productos al carrito para simular pagos.');
+      }
+    } catch (_) {
+      try { toast('Agrega productos al carrito para simular pagos.'); } catch (__) {}
+    }
+    return;
+  }
+  const modalEl = document.getElementById('paymentSimulatorModal');
+  if (!modalEl) {
+    const base = SIM_V5_URL || '/maestros/simulador/';
+    const sep = base.includes('?') ? '&' : '?';
+    const url = `${base}${sep}total=${total.toFixed(2)}&ts=${Date.now()}`;
+    window.open(url, '_blank');
+    return;
+  }
+  try {
+    if (window.bootstrap && window.bootstrap.Modal) {
+      window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    } else if (window.__modalShowFallback) {
+      window.__modalShowFallback(modalEl);
+    } else {
+      modalEl.style.display = 'block';
+      modalEl.classList.add('show');
+    }
+  } catch (err) {
+    console.error('No se pudo abrir el modal del simulador:', err);
+  }
+  const deliverAmount = () => {
+    if (window.paymentSimulatorInline && typeof window.paymentSimulatorInline.ensureReady === 'function') {
+      window.paymentSimulatorInline.ensureReady()
+        .then(() => window.paymentSimulatorInline.setCartAmount(total))
+        .catch(err => {
+          console.error('Error inicializando el simulador embebido:', err);
+        });
+    } else if (typeof window.setCartAmount === 'function') {
+      try { window.setCartAmount(total); } catch (err) { console.error('Error enviando el monto al simulador:', err); }
+    } else {
+      modalEl.dataset.pendingCartAmount = String(total);
+    }
+  };
+  deliverAmount();
+}
+
+
+
 
 function openExternalSimulator(){
-  // Bloquear apertura si total del carrito es 0
+  if (typeof openPaymentSimulator === 'function') {
+    openPaymentSimulator();
+    return;
+  }
   try {
     const total = Number(_cartTotalForSimulator());
     if (!total || total <= 0) {
-      try { if (typeof showToast === 'function') showToast('info', 'Agregá productos al carrito para simular pagos.'); else toast('Agregá productos al carrito para simular pagos.'); } catch(_) { try{ toast('Agregá productos al carrito para simular pagos.'); }catch(__){} }
+      try {
+        if (typeof showToast === 'function') {
+          showToast('info', 'Agrega productos al carrito para simular pagos.');
+        } else if (typeof toast === 'function') {
+          toast('Agrega productos al carrito para simular pagos.');
+        }
+      } catch (_) {
+        try { toast('Agrega productos al carrito para simular pagos.'); } catch (__) {}
+      }
       return;
     }
-  } catch(_) {}
-  try {
-    const base = SIM_V5_URL || '';
-    const url = base + (base.includes('?') ? '&' : '?') + `total=${total.toFixed(2)}&ts=${Date.now()}`;
-    const frame = document.getElementById('simV5Frame');
-    if (!frame) { window.open(url, '_blank'); return; }
-    frame.src = url;
-    try {
-      const modalEl = document.getElementById('modalSimV5');
-      if (window.bootstrap && window.bootstrap.Modal) {
-        const modal = window.bootstrap.Modal.getOrCreateInstance(modalEl);
-        modal.show();
-      } else if (window.__modalShowFallback) {
-        window.__modalShowFallback(modalEl);
-      } else {
-        window.open(url, '_blank');
-      }
-    } catch (e) {
-      console.error('No se pudo abrir el modal del simulador:', e);
-      try { window.open(url, '_blank'); } catch(_) {}
-    }
-    // Intentar pasar el total al simulador (same-origin o postMessage)
-    const pushAmount = () => {
-      try {
-        const win = frame.contentWindow;
-        const doc = win?.document;
-        if (typeof win?.setCartAmount === 'function') {
-          win.setCartAmount(Number(_cartTotalForSimulator()));
-        }
-        const input = doc?.getElementById('cartAmount');
-        if (input) {
-          const val = Number(_cartTotalForSimulator());
-          input.value = String(val.toFixed(2));
-          input.dispatchEvent(new Event('input', { bubbles: true }));
-        }
-        win?.postMessage({ type: 'set_cart_amount', cart_amount: Number(_cartTotalForSimulator()) }, '*');
-      } catch (_) {
-        frame.contentWindow?.postMessage({ type: 'set_cart_amount', cart_amount: Number(_cartTotalForSimulator()) }, '*');
-      }
-    };
-    const tryHideSimMenu = () => {
-      try {
-        const win = frame.contentWindow; const doc = win?.document;
-        if (!doc) return;
-        // Ocultar elementos comunes de barra/menú si existen en la página embebida
-        const selectors = [
-          'nav.navbar', 'header .navbar', '.navbar', '#navbar', '#navbarCollapse',
-          '#menu', '#menuButton', '#menuToggle', 'aside[role="navigation"]',
-          '.sidebar', '.app-menu', '.topbar'
-        ];
-        selectors.forEach(sel => { doc.querySelectorAll(sel).forEach(el => { el.style.display = 'none'; el.style.visibility='hidden'; el.style.height='0'; }); });
-        // Quitar paddings/margins superiores por si el layout deja espacio
-        ['body','main','#app','#root'].forEach(sel => { const el = doc.querySelector(sel); if (el) { el.style.paddingTop='0'; el.style.marginTop='0'; } });
-      } catch(_){}
-    };
-    frame.onload = () => {
-      tryHideSimMenu();
-      pushAmount();
-      // Reintentos por SPA/JS tardío
-      setTimeout(() => { tryHideSimMenu(); pushAmount(); }, 150);
-      setTimeout(() => { tryHideSimMenu(); pushAmount(); }, 400);
-      setTimeout(() => { tryHideSimMenu(); pushAmount(); }, 800);
-    };
+    const base = SIM_V5_URL || '/maestros/simulador/';
+    const sep = base.includes('?') ? '&' : '?';
+    const url = `${base}${sep}total=${total.toFixed(2)}&ts=${Date.now()}`;
+    window.open(url, '_blank');
   } catch (err) {
-    console.error('openExternalSimulator error', err);
-    try { window.open((SIM_V5_URL || '/maestros/simulador/') + ((SIM_V5_URL||'').includes('?') ? '&' : '?') + 'ts=' + Date.now(), '_blank'); } catch(_){ }
+    console.error('openExternalSimulator fallback error', err);
   }
 }
+
 
 // ====== Helpers: Direcciones del cliente (persistencia local por cliente) ======
 function getCurrentClientId(){
@@ -980,7 +984,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const total = Number(_cartTotalForSimulator());
         if (!total || total <= 0) {
           ev.preventDefault();
-          try { if (typeof showToast === 'function') showToast('info', 'Agregá productos al carrito para simular pagos.'); else toast('Agregá productos al carrito para simular pagos.'); } catch(_) { try{ toast('Agregá productos al carrito para simular pagos.'); }catch(__){} }
+          try { if (typeof showToast === 'function') showToast('info', 'Agrega productos al carrito para simular pagos.'); else toast('Agrega productos al carrito para simular pagos.'); } catch(_) { try{ toast('Agrega productos al carrito para simular pagos.'); }catch(__){} }
         }
       });
     }
@@ -2219,7 +2223,13 @@ function handleHotkeys(e) {
     }
     case "F6": e.preventDefault(); open("#modalDescuentos"); break;
     case "F7": e.preventDefault(); open("#modalLogistica"); break;
-    case "F8": e.preventDefault(); try { openExternalSimulator(); } catch(_) {} break;
+    case "F8": e.preventDefault();
+      if (typeof openPaymentSimulator === "function") {
+        try { openPaymentSimulator(); } catch (_) {}
+      } else {
+        try { openExternalSimulator(); } catch (_) {}
+      }
+      break;
     case "F9": e.preventDefault(); imprimirPresupuesto(); break;
     case "F10": e.preventDefault(); facturar(); break;
   }
@@ -2587,7 +2597,36 @@ function showQuantityModalFromScan(productId, productName, price) {
 }
 
 // Expose function for inline onclick usage
-try { window.openExternalSimulator = openExternalSimulator; } catch(_) {}
+try {
+  window.openExternalSimulator = function(){
+    if (typeof openPaymentSimulator === 'function') {
+      openPaymentSimulator();
+      return;
+    }
+    try {
+      const total = Number(_cartTotalForSimulator());
+      if (!total || total <= 0) {
+        try {
+          if (typeof showToast === 'function') {
+            showToast('info', 'Agrega productos al carrito para simular pagos.');
+          } else if (typeof toast === 'function') {
+            toast('Agrega productos al carrito para simular pagos.');
+          }
+        } catch (_) {
+          try { toast('Agrega productos al carrito para simular pagos.'); } catch (__) {}
+        }
+        return;
+      }
+      const base = SIM_V5_URL || '/maestros/simulador/';
+      const sep = base.includes('?') ? '&' : '?';
+      const url = `${base}${sep}total=${total.toFixed(2)}&ts=${Date.now()}`;
+      window.open(url, '_blank');
+    } catch (err) {
+      console.error('openExternalSimulator fallback error', err);
+    }
+  };
+} catch(_) {}
+
 
 // =============== Helpers for attributes modal ===============
 // Simple normalizer (accents, trim, lowercase)

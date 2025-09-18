@@ -254,7 +254,7 @@
             <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#modalLogistica">
               <i class="bi bi-truck"></i> Log&iacute;stica (F7)
             </button>
-            <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#modalSimV5" onclick="try{openExternalSimulator()}catch(e){}">
+            <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#paymentSimulatorModal" onclick="try{openPaymentSimulator()}catch(e){}">
               <i class="bi bi-credit-card-2-front"></i> Simular pago (F8)
             </button>
             <button id="btnPresupuesto" class="btn btn-outline-primary">
@@ -589,20 +589,8 @@
     </div>
   </div>
 
-  <!-- Modal: Simulador de pagos V5 (externo) -->
-  <div class="modal fade" id="modalSimV5" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-xxl modal-dialog-centered">
-      <div class="modal-content modal-product">
-        <div class="modal-header">
-          <h5 class="modal-title"><i class="bi bi-credit-card-2-front me-2"></i> Simulador de Pagos</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-        </div>
-        <div class="modal-body p-0" style="height:80vh;">
-          <iframe id="simV5Frame" src="about:blank" style="border:0;width:100%;height:100%;"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
+  <!-- Simulador de pagos embebido -->
+  {% include 'partials/payment_simulator_modal.html' %}
 
   <!-- Modal: Nueva Dirección (con geolocalización) -->
   <div class="modal fade" id="modalDireccionGeo" tabindex="-1" aria-hidden="true">
