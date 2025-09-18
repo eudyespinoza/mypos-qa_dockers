@@ -30,8 +30,13 @@ RUN useradd -m -u 1000 app
 # Código y entrypoint
 COPY src /app
 COPY entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh && chown -R app:app /app
+
+RUN chmod +x /entrypoint.sh \
+    && mkdir -p /app/staticfiles /app/logs /data/services_db /data/cache /data/sessions \
+    && chown -R app:app /app /data \
+    && chmod -R 777 /app/staticfiles /app/logs /data/services_db /data/cache /data/sessions
 
 USER app
 EXPOSE 8000
 CMD ["/entrypoint.sh"]
+
