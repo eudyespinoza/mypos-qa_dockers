@@ -19,3 +19,9 @@ http:
       loadBalancer:
         servers:
           - url: "http://127.0.0.1"
+
+tls:
+  certificates:
+    # Ajusta los nombres si cambian los archivos copiados en /certs.
+    - certFile: /certs/_.familiabercomat.com.pem
+      keyFile: /certs/_.familiabercomat.com_key.pem
