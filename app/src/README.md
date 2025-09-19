@@ -236,5 +236,5 @@ Autenticación: requiere usuario logueado (decorador `@login_required`), y CSRF 
   - `DJANGO_CSRF_TRUSTED_ORIGINS="https://mypos-qa.familiabercomat.com"`
   - Cambia puertos de `nginx` a `80:80` (y `443:443` si TLS en Nginx).
 - TLS en Nginx (opcional):
-  - Usa `nginx-ssl.conf.example` como base y monta tus certificados en `/etc/nginx/certs/`.
+  - Usa `nginx-ssl.conf.example` como base y monta tus certificados en `/etc/ssl/familiabercomat/`.
   - Monta el archivo como: `./nginx-ssl.conf.example:/etc/nginx/nginx.conf:ro` y publica `443:443`.

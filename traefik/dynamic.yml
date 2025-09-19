@@ -22,7 +22,7 @@ http:
 
 tls:
   certificates:
-    # Ajusta los nombres si cambian los archivos copiados en /certs.
-    - certFile: /certs/_.familiabercomat.com.crt
-      keyFile: /certs/_.familiabercomat.com_key.pem
+    # Ajusta los nombres si cambian los archivos disponibles en /etc/ssl/familiabercomat.
+    - certFile: /etc/ssl/familiabercomat/_.familiabercomat.com.crt
+      keyFile: /etc/ssl/familiabercomat/_.familiabercomat.com_key.pem
 

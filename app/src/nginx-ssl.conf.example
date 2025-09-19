@@ -17,9 +17,9 @@ http {
     listen 443 ssl http2;
     server_name mypos-qa.familiabercomat.com _;
 
-    # Replace with your cert/key paths mounted into the container
-    ssl_certificate     /etc/nginx/certs/fullchain.pem;
-    ssl_certificate_key /etc/nginx/certs/privkey.pem;
+    # Certificados montados en /etc/ssl/familiabercomat dentro del contenedor
+    ssl_certificate     /etc/ssl/familiabercomat/fullchain.pem;
+    ssl_certificate_key /etc/ssl/familiabercomat/privkey.pem;
     ssl_protocols       TLSv1.2 TLSv1.3;
     ssl_ciphers         HIGH:!aNULL:!MD5;
 
