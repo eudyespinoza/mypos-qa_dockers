@@ -52,8 +52,11 @@ except Exception:
 # URLs (muévelas a config.ini si prefieres)
 # ----------------------------------------------------------------------
 # Si ya las cargas de otro lado, puedes borrar estas constantes.
-PRODUCTOS_PARQUET_URL = "https://fabricstorageeastus.blob.core.windows.net/fabric/Buscador/Productos_Buscador.parquet?sp=re&st=2025-04-09T18:46:04Z&se=2030-04-10T02:46:04Z&spr=https&sv=2024-11-04&sr=b&sig=4keHTQiesvWQlHhHfEi7mftZHq7yTJvsLdkdZ9oGWK8%3D"  # noqa: E501
-CLIENTES_PARQUET_URL  = "https://fabricstorageeastus.blob.core.windows.net/fabric/Buscador/Clientes_Base_Buscador.parquet?sp=re&st=2025-04-10T12:52:43Z&se=2030-04-10T20:52:43Z&spr=https&sv=2024-11-04&sr=b&sig=ELgolJCh%2BqJVNigrcw5hPpgDQblWuTQ378gIBUaW9Fo%3D"  # noqa: E501
+# The external system now places parquet files in SERVICES_CACHE_DIR (default
+# /srv/data/parquet). The old behavior downloaded these files from Fabric; we
+# keep the constants for reference but scheduler-based downloads are removed.
+PRODUCTOS_PARQUET_URL = None
+CLIENTES_PARQUET_URL = None
 
 # ----------------------------------------------------------------------
 # Descargas
@@ -107,9 +110,11 @@ def load_atributos_to_memory():
 def actualizar_cache_productos():
     """Actualiza productos_cache.parquet descargándolo directamente."""
     try:
-        _descargar(PRODUCTOS_PARQUET_URL, CACHE_FILE_PRODUCTOS, "productos.parquet")
+        # Now a background external process posts productos_cache.parquet into
+        # the configured CACHE_DIR. We simply invalidate the in-memory cache
+        # and let the watcher proactively reload it when the file appears/changes.
+        logger.info("actualizar_cache_productos: operación delegada a proceso externo. Invalidando cache en memoria.")
         load_products_to_memory.cache_clear()
-        logger.info("Caché productos actualizada y memoria invalidada.")
     except Exception as e:
         logger.error(f"Error actualizar_cache_productos: {e}", exc_info=True)
         raise
@@ -117,9 +122,8 @@ def actualizar_cache_productos():
 def actualizar_cache_clientes():
     """Actualiza clientes_cache.parquet descargándolo directamente."""
     try:
-        _descargar(CLIENTES_PARQUET_URL, CACHE_FILE_CLIENTES, "clientes.parquet")
+        logger.info("actualizar_cache_clientes: operación delegada a proceso externo. Invalidando cache en memoria.")
         load_parquet_to_memory.cache_clear()
-        logger.info("Caché clientes actualizada y memoria invalidada.")
     except Exception as e:
         logger.error(f"Error actualizar_cache_clientes: {e}", exc_info=True)
         raise
@@ -164,6 +168,37 @@ def actualizar_cache_empleados():
             enviar_correo_fallo("actualizar_cache_empleados", str(e))
         except Exception:
             logger.exception("Fallo enviando correo de error")
+        raise
+
+
+# ----------------------------------------------------------------------
+# Helpers para recarga explícita (usados por el watcher)
+# ----------------------------------------------------------------------
+def reload_parquet_into_memory(path: str):
+    """Forzar la recarga de un parquet concreto en las funciones en memoria.
+
+    El watcher puede llamar a esta función pasando la ruta completa del
+    archivo .parquet.
+    """
+    try:
+        logger.info(f"Forzando recarga en memoria de {path}")
+        # Map path to known caches
+        if path == CACHE_FILE_PRODUCTOS:
+            load_products_to_memory.cache_clear()
+            return load_products_to_memory()
+        if path == CACHE_FILE_CLIENTES:
+            load_parquet_to_memory.cache_clear()
+            return load_parquet_to_memory()
+        if path == CACHE_FILE_STOCK:
+            load_stock_to_memory.cache_clear()
+            return load_stock_to_memory()
+        if path == CACHE_FILE_ATRIBUTOS:
+            load_atributos_to_memory.cache_clear()
+            return load_atributos_to_memory()
+        # Unknown path — try a generic read
+        return pq.read_table(path)
+    except Exception:
+        logger.exception(f"Error recargando parquet {path}")
         raise
 
 def actualizar_cache_atributos():

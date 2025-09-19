@@ -2,7 +2,7 @@
 import os
 import sys
 import time
-from typing import Optional, Dict, Tuple
+from typing import Optional, Dict, Tuple, Any
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -100,8 +100,9 @@ scheduler.add_listener(job_listener, EVENT_JOB_ERROR | EVENT_JOB_EXECUTED)
 # =============================================================================
 # Lectura de Parquet con caché en memoria (evita recargas innecesarias)
 # =============================================================================
-# cache: ruta -> (mtime, pyarrow.Table)
-_PARQUET_CACHE: Dict[str, Tuple[float, "pyarrow.Table"]] = {}
+# cache: ruta -> (mtime, object)
+# We keep the table type generic (Any) to avoid a hard dependency in typing on pyarrow
+_PARQUET_CACHE: Dict[str, Tuple[float, Any]] = {}
 
 def _load_parquet_cached(path: str):
     """Lee un Parquet con caché en memoria según mtime. Devuelve pyarrow.Table o None."""
@@ -250,10 +251,8 @@ def start_scheduler_and_jobs():
                       CronTrigger(minute="*/10"), id="token_d365")
 
     # Cachés “simples”
-    scheduler.add_job(actualizar_cache_clientes,
-                      CronTrigger(minute="*/14"), id="clientes")
-    scheduler.add_job(actualizar_cache_productos,
-                      CronTrigger(minute="*/20"), id="productos")
+    # NOTE: productos/clientes parquet ahora los publica un proceso externo
+    # en /srv/data/parquet. Eliminamos las tareas que los descargaban.
 
     # Con dependencias (cadenas)
     scheduler.add_job(lambda: _run_step_chain("stock_fabric",
@@ -282,9 +281,129 @@ def start_scheduler_and_jobs():
                       CronTrigger(day=1, hour=5, minute=15),
                       id="codigos_postales")
 
+    # Start a filesystem watcher to reload parquet cache when external
+    # processes update files under CACHE_DIR. We implement a lightweight
+    # watcher that prefers 'watchdog' if available, otherwise falls back
+    # to a safe polling loop in a background thread.
+    _start_parquet_watcher()
+
     # Arrancar si no está ya corriendo
     if not scheduler.running:
         scheduler.start()
 
     for job in scheduler.get_jobs():
         logger.info(f"Job: {job.id} | Next: {job.next_run_time} | Trigger: {job.trigger}")
+
+
+# =============================================================================
+# Parquet watcher (reload in-memory cache when files change)
+# =============================================================================
+def _reload_parquet(path: str):
+    """Invalidate or reload caches depending on path changed."""
+    try:
+        # If core/scheduler keeps an in-memory _PARQUET_CACHE, clear the entry
+        if path in _PARQUET_CACHE:
+            logger.info(f"Parquet cambiado, recargando cache en memoria: {path}")
+            del _PARQUET_CACHE[path]
+        # Also clear lru_cache-based loaders in services.caching if present
+        try:
+            from services import caching as _caching
+            # Map known files to cache clear functions
+            mapping = {
+                CACHE_FILE_PRODUCTOS: getattr(_caching, 'load_products_to_memory', None),
+                CACHE_FILE_CLIENTES: getattr(_caching, 'load_parquet_to_memory', None),
+                CACHE_FILE_STOCK: getattr(_caching, 'load_stock_to_memory', None),
+                CACHE_FILE_ATRIBUTOS: getattr(_caching, 'load_atributos_to_memory', None),
+                CACHE_FILE_CODIGOS_POSTALES: None,
+            }
+            fn = mapping.get(path)
+            if fn and hasattr(fn, 'cache_clear'):
+                fn.cache_clear()
+                # Proactively reload to surface errors early
+                try:
+                    fn()
+                except Exception:
+                    logger.exception(f"Error recargando {path} en memoria")
+        except Exception:
+            logger.exception("No se pudo invalidar caches en services.caching")
+    except Exception:
+        logger.exception("Error en _reload_parquet")
+
+
+def _start_parquet_watcher():
+    """Start background watcher thread that watches CACHE_DIR for parquet changes.
+
+    Attempts to use watchdog for efficient notifications; falls back to
+    a simple mtime polling loop every 5 seconds.
+    """
+    import threading
+    try:
+        # Import watchdog dynamically to avoid hard import error during static
+        # analysis if the package isn't installed. If import fails, fall back
+        # to polling below.
+        import importlib
+        wd_obs = importlib.import_module('watchdog.observers')
+        wd_events = importlib.import_module('watchdog.events')
+
+        Observer = getattr(wd_obs, 'Observer')
+        FileSystemEventHandler = getattr(wd_events, 'FileSystemEventHandler')
+
+        class _ParquetHandler(FileSystemEventHandler):
+            def on_modified(self, event):
+                try:
+                    if not event.is_directory and event.src_path.endswith('.parquet'):
+                        _reload_parquet(event.src_path)
+                except Exception:
+                    logger.exception('Error handling parquet modified event')
+
+            def on_created(self, event):
+                try:
+                    if not event.is_directory and event.src_path.endswith('.parquet'):
+                        _reload_parquet(event.src_path)
+                except Exception:
+                    logger.exception('Error handling parquet created event')
+
+        observer = Observer()
+        handler = _ParquetHandler()
+        try:
+            from services.config import CACHE_DIR as _cache_dir
+        except Exception:
+            _cache_dir = None
+        if _cache_dir:
+            observer.schedule(handler, _cache_dir, recursive=False)
+            observer.daemon = True
+            observer.start()
+            logger.info(f"Watcher iniciado en {_cache_dir} (watchdog)")
+            return
+    except Exception:
+        logger.info("watchdog no disponible, usando polling para detectar cambios en parquet")
+
+    # Polling fallback
+    def _poll_loop():
+        try:
+            from services.config import CACHE_DIR as _cache_dir
+        except Exception:
+            _cache_dir = None
+        if not _cache_dir:
+            logger.warning("No se conoce CACHE_DIR para watcher; watcher no iniciado")
+            return
+        mtimes = {}
+        while True:
+            try:
+                for fname in os.listdir(_cache_dir):
+                    if not fname.endswith('.parquet'):
+                        continue
+                    path = os.path.join(_cache_dir, fname)
+                    try:
+                        m = os.path.getmtime(path)
+                    except Exception:
+                        continue
+                    if path not in mtimes or mtimes[path] != m:
+                        mtimes[path] = m
+                        _reload_parquet(path)
+            except Exception:
+                logger.exception("Watcher polling error")
+            time.sleep(5)
+
+    t = threading.Thread(target=_poll_loop, daemon=True, name='parquet-watcher')
+    t.start()
