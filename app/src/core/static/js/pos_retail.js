@@ -3300,4 +3300,3 @@ window.addEventListener('message', (event) => {
     console.error('Simulator message handler error', err);
   }
 });
-

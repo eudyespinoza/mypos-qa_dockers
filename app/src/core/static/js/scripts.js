@@ -5218,5 +5218,3 @@ document.addEventListener("client-selected", (ev) => {
   document.getElementById("lblCliente").textContent = cart.client?.name || "Consumidor final";
   renderCartOffcanvas();
 });
-
-
