@@ -1,0 +1,17 @@
+.idea/misc.xml
+.idea/vcs.xml
+.idea/modules.xml
+.idea/inspectionProfiles/profiles_settings.xml
+.idea/mypos-qa.iml
+
+# Excluir todos los archivos de log
+*.log
+logs/*.log
+logs/**/*.log
+
+# Archivos de configuración específicos
+facturacion.md
+
+# Traefik certs (mantener estructura pero excluir contenido)
+traefik/certs/*
+!traefik/certs/.gitignore
