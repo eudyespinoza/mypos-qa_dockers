@@ -4979,7 +4979,7 @@ document.getElementById("btnAgregarPago")?.addEventListener("click", agregarFila
 document.getElementById("btnLimpiarPagos")?.addEventListener("click", limpiarPagosPOS);
 document.getElementById("btnConfirmarPagos")?.addEventListener("click", confirmarSimulacionPagosPOS);
 document.getElementById("btnPresupuesto")?.addEventListener("click", imprimirPresupuestoPOS);
-document.getElementById("btnFacturar")?.addEventListener("click", facturarPOS);
+// document.getElementById("btnFacturar")?.addEventListener("click", facturarPOS);
 
 // Cuando abras el modal de pagos, asegurar render
 document.getElementById("modalPagos")?.addEventListener("shown.bs.modal", renderSimuladorPagosPOS);
