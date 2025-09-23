@@ -34,10 +34,11 @@ services:
       DJANGO_SESSION_FILE_PATH: "/data/sessions"
     volumes:
       - staticfiles:/app/staticfiles
-      - ./logs:/app/logs
+      - logs:/app/logs:rw
       - servicesdb:/data/services_db
       - cache:/data/cache
       - sessions:/data/sessions
+    user: "1000:1000"
     expose:
       - "8000"
     # TEMP: publish 8000 for host-level debugging. Remove after verification.

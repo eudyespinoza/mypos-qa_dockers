@@ -6,6 +6,10 @@ set -e
 : "${GUNICORN_WORKERS:=3}"
 : "${GUNICORN_TIMEOUT:=60}"
 
+# Asegurar permisos correctos en logs cada vez que se inicie el contenedor
+mkdir -p /app/logs
+chmod 777 /app/logs
+
 python manage.py collectstatic --noinput
 python manage.py migrate --noinput
 

@@ -34,7 +34,8 @@ COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh \
     && mkdir -p /app/staticfiles /app/logs /data/services_db /data/cache /data/sessions \
     && chown -R app:app /app /data \
-    && chmod -R 777 /app/staticfiles /app/logs /data/services_db /data/cache /data/sessions
+    && chmod -R 755 /app/staticfiles /app/logs /data/services_db /data/cache /data/sessions \
+    && chmod -R 777 /app/logs
 
 USER app
 EXPOSE 8000
