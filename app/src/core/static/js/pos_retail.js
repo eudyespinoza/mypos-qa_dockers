@@ -45,6 +45,19 @@ const $$ = (sel) => document.querySelectorAll(sel);
 const money = (n) => (n || 0).toLocaleString("es-AR", { style: "currency", currency: "ARS", minimumFractionDigits: 2 });
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 
+const INVOICES_API_URL = (() => {
+  try {
+    const hasWindow = typeof window !== 'undefined' && window.location;
+    const host = hasWindow && window.location.hostname ? window.location.hostname : '';
+    const localHosts = ['localhost', '127.0.0.1', '0.0.0.0'];
+    const isLocalEnv = localHosts.includes(host) || host.endsWith('.local');
+    return isLocalEnv ? 'http://localhost:8003/v1/invoices' : 'http://10.11.0.30/v1/invoices';
+  } catch (err) {
+    console.warn('No se pudo determinar el entorno, usando endpoint QA por defecto.', err);
+    return 'http://10.11.0.30/v1/invoices';
+  }
+})();
+
 // NormalizaciÃ³n ligera (acentos/caso)
 function normalizeText(text = "") {
   try { return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase(); }
@@ -2589,7 +2602,7 @@ async function facturar() {
       console.log('🔍 JSON serializado:', jsonString);
     }
     
-    console.log('🌐 Enviando request a: http://localhost:8003/v1/invoices');
+    console.log(`🌐 Enviando request a: ${INVOICES_API_URL}`);
     console.log('🔑 Headers incluidos: Content-Type, X-API-TOKEN, Idempotency-Key');
     
     // ===== CONFIRMACIÓN FINAL DEL USUARIO =====
@@ -2643,7 +2656,7 @@ async function facturar() {
     try {
       // Llamar al microservicio AFIP
       console.log('🚀 Enviando request a AFIP...');
-      console.log('🔗 URL:', 'http://localhost:8003/v1/invoices');
+      console.log('🔗 URL:', INVOICES_API_URL);
       console.log('📤 Método:', 'POST');
       console.log('📋 Headers:', {
         'Content-Type': 'application/json',
@@ -2652,7 +2665,7 @@ async function facturar() {
       });
       console.log('📦 Body length:', JSON.stringify(afipPayload).length);
       
-      const response = await fetch('http://localhost:8003/v1/invoices', {
+      const response = await fetch(INVOICES_API_URL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
