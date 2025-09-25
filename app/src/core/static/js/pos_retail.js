@@ -45,18 +45,7 @@ const $$ = (sel) => document.querySelectorAll(sel);
 const money = (n) => (n || 0).toLocaleString("es-AR", { style: "currency", currency: "ARS", minimumFractionDigits: 2 });
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 
-const INVOICES_API_URL = (() => {
-  try {
-    const hasWindow = typeof window !== 'undefined' && window.location;
-    const host = hasWindow && window.location.hostname ? window.location.hostname : '';
-    const localHosts = ['localhost', '127.0.0.1', '0.0.0.0'];
-    const isLocalEnv = localHosts.includes(host) || host.endsWith('.local');
-    return isLocalEnv ? 'http://localhost:8003/v1/invoices' : 'https://10.11.0.30/v1/invoices';
-  } catch (err) {
-    console.warn('No se pudo determinar el entorno, usando endpoint QA por defecto.', err);
-    return 'https://10.11.0.30/v1/invoices';
-  }
-})();
+const INVOICES_API_URL = 'https://10.11.0.30/v1/invoices';
 
 // NormalizaciÃ³n ligera (acentos/caso)
 function normalizeText(text = "") {
@@ -3540,3 +3529,4 @@ window.addEventListener('message', (event) => {
     console.error('Simulator message handler error', err);
   }
 });
+
