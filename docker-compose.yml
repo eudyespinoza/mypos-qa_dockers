@@ -38,8 +38,8 @@ services:
       - servicesdb:/data/services_db
       - cache:/data/cache
       - sessions:/data/sessions
-      # Desarrollo Windows: monta C:\cache para archivos parquet externos
-      - "C:/cache:/srv/data/parquet"
+      # Windows dev: PARQUET_CACHE_SOURCE=C:/cache | QA/PROD: /srv/data/parquet en el host
+      - "${PARQUET_CACHE_SOURCE:-/srv/data/parquet}:/srv/data/parquet"
     user: "1000:1000"
     expose:
       - "8000"
