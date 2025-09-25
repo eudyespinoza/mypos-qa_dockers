@@ -51,10 +51,10 @@ const INVOICES_API_URL = (() => {
     const host = hasWindow && window.location.hostname ? window.location.hostname : '';
     const localHosts = ['localhost', '127.0.0.1', '0.0.0.0'];
     const isLocalEnv = localHosts.includes(host) || host.endsWith('.local');
-    return isLocalEnv ? 'http://localhost:8003/v1/invoices' : 'http://10.11.0.30/v1/invoices';
+    return isLocalEnv ? 'http://localhost:8003/v1/invoices' : 'https://10.11.0.30/v1/invoices';
   } catch (err) {
     console.warn('No se pudo determinar el entorno, usando endpoint QA por defecto.', err);
-    return 'http://10.11.0.30/v1/invoices';
+    return 'https://10.11.0.30/v1/invoices';
   }
 })();
 
