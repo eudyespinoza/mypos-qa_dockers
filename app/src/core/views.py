@@ -38,6 +38,7 @@ from services.database import (
     get_cart,
     obtener_token_d365,
 )
+from services.caching import obtener_empleado_by_email_from_parquet
 from services.d365_interface import (
     run_crear_presupuesto_batch,
     run_obtener_presupuesto_d365,
@@ -449,7 +450,7 @@ def api_user_info(request):
         email = request.session.get('email')
         if not email:
             return JsonResponse({"error": "Usuario no autenticado"}, status=401)
-        empleado = obtener_empleados_by_email(email)
+        empleado = obtener_empleado_by_email_from_parquet(email)
         return JsonResponse({
             "nombre_completo": (empleado or {}).get('nombre_completo', 'Usuario desconocido'),
             "email": email

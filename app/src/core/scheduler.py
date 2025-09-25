@@ -13,21 +13,11 @@ from apscheduler.triggers.cron import CronTrigger
 from apscheduler.executors.pool import ThreadPoolExecutor as APS_ThreadPoolExecutor
 from apscheduler.events import EVENT_JOB_ERROR, EVENT_JOB_EXECUTED
 
-# Actualizadores de caché (escritura de archivos Parquet)
-from services.caching import (
-    actualizar_cache_productos,
-    actualizar_cache_clientes,
-    actualizar_cache_stock,
-    actualizar_cache_empleados,
-    actualizar_cache_atributos,
-    actualizar_cache_codigos_postales,
-)
+# Actualizadores de caché ya NO se necesitan - proceso externo genera parquet
+# from services.caching import (...)
 
-# ETLs / lecturas desde Fabric
+# ETLs / lecturas desde Fabric (solo datos que NO son parquet)
 from services.fabric import (
-    obtener_stock_fabric,
-    obtener_atributos_fabric,
-    obtener_empleados_fabric,
     obtener_datos_tiendas,
     obtener_grupos_cumplimiento_fabric,
 )
@@ -202,18 +192,12 @@ def bootstrap_parallel(max_workers: Optional[int] = None):
     logger.info(f"{ZAP} Iniciando bootstrap paralelo...")
     MAX = max_workers or int(os.getenv("INITIAL_LOAD_MAX_WORKERS", "6"))
 
-    # Trabajos independientes + cadenas con dependencias
+    # Trabajos independientes (solo datos que NO son parquet)
+    # Los archivos parquet los genera un proceso externo
     jobs = [
-        ("parquet_productos",           _run_step,        actualizar_cache_productos),
-        ("parquet_clientes",            _run_step,        actualizar_cache_clientes),
         ("datos_tiendas",               _run_step,        obtener_datos_tiendas),
         ("grupos_cumplimiento",         _run_step,        obtener_grupos_cumplimiento_fabric),
         ("token_d365",                  _run_step,        actualizar_token_d365),
-
-        ("stock + cache_stock",         _run_step_chain,  obtener_stock_fabric,       actualizar_cache_stock),
-        ("atributos + cache_atributos", _run_step_chain,  obtener_atributos_fabric,   actualizar_cache_atributos),
-        ("empleados + cache_empleados", _run_step_chain,  obtener_empleados_fabric,   actualizar_cache_empleados),
-        ("codigos_postales + cache",    _run_step,        actualizar_cache_codigos_postales),
     ]
 
     # Ejecutar en paralelo
@@ -251,35 +235,18 @@ def start_scheduler_and_jobs():
                       CronTrigger(minute="*/10"), id="token_d365")
 
     # Cachés “simples”
-    # NOTE: productos/clientes parquet ahora los publica un proceso externo
-    # en /srv/data/parquet. Eliminamos las tareas que los descargaban.
+    # NOTE: TODOS los archivos parquet (productos, clientes, stock, atributos, 
+    # empleados, codigos_postales) ahora los publica un proceso externo
+    # en /srv/data/parquet (Linux) o C:\cache (Windows).
+    # Este scheduler solo mantiene jobs para datos que NO son parquet.
 
-    # Con dependencias (cadenas)
-    scheduler.add_job(lambda: _run_step_chain("stock_fabric",
-                                              obtener_stock_fabric, actualizar_cache_stock),
-                      CronTrigger(minute="*/20"), id="stock_fabric")
-
-    scheduler.add_job(lambda: _run_step_chain("atributos_fabric",
-                                              obtener_atributos_fabric, actualizar_cache_atributos),
-                      CronTrigger(minute="*/30"), id="atributos_fabric")
-
-    # Diaria (empleados)
-    scheduler.add_job(lambda: _run_step_chain("empleados_fabric",
-                                              obtener_empleados_fabric, actualizar_cache_empleados),
-                      CronTrigger(hour=7), id="empleados_fabric")
-
-    # Semanales
+    # Semanales (datos que van a la base de datos, no a parquet)
     scheduler.add_job(obtener_grupos_cumplimiento_fabric,
                       CronTrigger(day_of_week="sat", hour=22, minute=0),
                       id="grupos_cumplimiento")
     scheduler.add_job(obtener_datos_tiendas,
                       CronTrigger(day_of_week="sat", hour=22, minute=30),
                       id="datos_tiendas")
-
-    # Mensual (padrón de códigos postales): día 1 a las 05:15
-    scheduler.add_job(actualizar_cache_codigos_postales,
-                      CronTrigger(day=1, hour=5, minute=15),
-                      id="codigos_postales")
 
     # Start a filesystem watcher to reload parquet cache when external
     # processes update files under CACHE_DIR. We implement a lightweight

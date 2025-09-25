@@ -12,6 +12,7 @@ from services.logging_utils import get_module_logger
 import requests
 import pyarrow as pa
 import pyarrow.parquet as pq
+import pandas as pd
 
 from services.email_service import enviar_correo_fallo
 from services.database import (
@@ -247,3 +248,47 @@ def actualizar_cache_codigos_postales():
         except Exception:
             logger.exception("Fallo enviando correo de error")
         raise
+
+# ----------------------------------------------------------------------
+# Funciones de consulta de datos desde parquet
+# ----------------------------------------------------------------------
+
+def obtener_empleado_by_email_from_parquet(email):
+    """
+    Busca un empleado por email en el archivo parquet empleados_cache.parquet
+    
+    Returns:
+        dict: Datos del empleado encontrado o diccionario vacío si no se encuentra
+    """
+    try:
+        if not os.path.exists(CACHE_FILE_EMPLEADOS):
+            logger.warning(f"Archivo parquet de empleados no encontrado: {CACHE_FILE_EMPLEADOS}")
+            return {}
+            
+        # Leer la tabla parquet
+        table = pq.read_table(CACHE_FILE_EMPLEADOS)
+        df = table.to_pandas()
+        
+        if df.empty:
+            logger.warning("El archivo parquet de empleados está vacío.")
+            return {}
+        
+        # Filtrar por email
+        empleado_row = df[df['email'] == email]
+        
+        if empleado_row.empty:
+            logger.warning(f"No se encontró empleado con email {email} en parquet.")
+            return {}
+        
+        # Convertir a diccionario
+        empleado_dict = empleado_row.iloc[0].to_dict()
+        
+        # Limpiar valores NaN/None
+        empleado_dict = {k: v if pd.notna(v) else None for k, v in empleado_dict.items()}
+        
+        logger.info(f"Empleado encontrado en parquet para email {email}")
+        return empleado_dict
+        
+    except Exception as e:
+        logger.error(f"Error al buscar empleado por email en parquet: {e}", exc_info=True)
+        return {}

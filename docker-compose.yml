@@ -30,7 +30,7 @@ services:
       DJANGO_SECURE_COOKIES: "${DJANGO_SECURE_COOKIES}"
       DATABASE_URL: "${DATABASE_URL}"
       SERVICES_DB_DIR: "/data/services_db"
-      SERVICES_CACHE_DIR: "/data/cache"
+      SERVICES_CACHE_DIR: "/srv/data/parquet"
       DJANGO_SESSION_FILE_PATH: "/data/sessions"
     volumes:
       - staticfiles:/app/staticfiles
@@ -38,6 +38,8 @@ services:
       - servicesdb:/data/services_db
       - cache:/data/cache
       - sessions:/data/sessions
+      # Desarrollo Windows: monta C:\cache para archivos parquet externos
+      - "C:/cache:/srv/data/parquet"
     user: "1000:1000"
     expose:
       - "8000"

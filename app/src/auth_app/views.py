@@ -14,6 +14,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from services.database import obtener_empleados_by_email
+from services.caching import obtener_empleado_by_email_from_parquet
 
 logger = get_module_logger(__name__)
 
@@ -127,9 +128,9 @@ def login_view(request):
                 messages.error(request, f"Credenciales incorrectas: {err}")
                 return render(request, "login.html")
 
-            datos = obtener_empleados_by_email(mail) or {}
+            datos = obtener_empleado_by_email_from_parquet(mail) or {}
             if not datos:
-                messages.error(request, "No se encontraron datos del empleado en la base de datos.")
+                messages.error(request, "No se encontraron datos del empleado en el cache parquet.")
                 return render(request, "login.html")
 
             nombre_completo = datos.get("nombre_completo") or username

@@ -2173,6 +2173,70 @@ function saveCartRemote(){
 // ========================== Presupuesto / ImpresiÃ³n ==========================
 function imprimirPresupuesto(){ try{ if (typeof generatePdfOnly === 'function') { generatePdfOnly(); return; } else { toast('Generador de presupuesto no disponible'); } } catch(e){ console.error('imprimirPresupuesto error:', e); toast('Error inesperado al generar presupuesto'); } }
 
+// Previsualización estilada de factura (Bootstrap)
+window.__showInvoicePreviewModal = function(ctx){
+  return new Promise((resolve)=>{
+    let modalEl = document.getElementById('invoicePreviewModal');
+    if (!modalEl){
+      modalEl = document.createElement('div');
+      modalEl.id = 'invoicePreviewModal';
+      modalEl.className = 'modal fade';
+      modalEl.tabIndex = -1;
+      modalEl.innerHTML = `
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+          <div class="modal-content shadow-lg border-0">
+            <div class="modal-header bg-primary text-white">
+              <h5 class="modal-title"><i class="bi bi-receipt-cutoff me-2"></i> Previsualización de Factura</h5>
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <div id="invoicePreviewBody"></div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+              <button type="button" id="invoicePreviewConfirm" class="btn btn-primary">Confirmar y Enviar</button>
+            </div>
+          </div>
+        </div>`;
+      document.body.appendChild(modalEl);
+    }
+    const contenido = document.getElementById('invoicePreviewBody');
+    if (contenido){
+      const tipoDocTxt = ctx.docTipo===80?'CUIT':(ctx.docTipo===96?'DNI':'SD');
+      const fechaFmt = `${ctx.fecha.substring(6,8)}/${ctx.fecha.substring(4,6)}/${ctx.fecha.substring(0,4)}`;
+      contenido.innerHTML = `
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <div class="small text-secondary">Cliente</div>
+            <div class="fw-medium">${(ctx.cliente?.nombre || ctx.cliente?.nombre_cliente || 'Consumidor Final')}</div>
+            <div class="small text-secondary">${tipoDocTxt}: ${ctx.docNro || 'N/A'}</div>
+          </div>
+          <div class="col-12 col-md-6 text-md-end">
+            <div class="small text-secondary">Total</div>
+            <div class="fs-4 fw-bold text-success">$ ${(ctx.totales?.total||0).toFixed(2)}</div>
+          </div>
+          <div class="col-12">
+            <div class="card bg-body-tertiary border-0">
+              <div class="card-body">
+                <div class="d-flex justify-content-between"><span>Subtotal</span><span>$ ${(ctx.totales?.subtotal||0).toFixed(2)}</span></div>
+                <div class="d-flex justify-content-between"><span>IVA</span><span>$ ${(ctx.totales?.impuestos||0).toFixed(2)}</span></div>
+                <div class="d-flex justify-content-between"><span>Punto de Venta</span><span>${ctx.ptoVta}</span></div>
+                <div class="d-flex justify-content-between"><span>Fecha</span><span>${fechaFmt}</span></div>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+    const bsModal = bootstrap.Modal.getOrCreateInstance(modalEl);
+    const onHide = ()=>{ modalEl.removeEventListener('hidden.bs.modal', onHide); resolve(false); };
+    modalEl.addEventListener('hidden.bs.modal', onHide);
+    bsModal.show();
+    const confirmBtn = document.getElementById('invoicePreviewConfirm');
+    const onConfirm = ()=>{ confirmBtn.removeEventListener('click', onConfirm); modalEl.removeEventListener('hidden.bs.modal', onHide); bsModal.hide(); resolve(true); };
+    confirmBtn.addEventListener('click', onConfirm);
+  });
+};
+
 // ========================== FacturaciÃ³n AFIP ==========================
 async function facturar() {
   if (!state.carrito.items.length) {
@@ -2363,7 +2427,7 @@ async function facturar() {
         wsfev1: {
           FeCabReq: {
             CantReg: 1,
-            PtoVta: 740,        // TODO: Se definirá lógica por origen
+            PtoVta: 524,        // TODO: Se definirá lógica por origen
             CbteTipo: 6         // TODO: Se definirá lógica (6=Factura B)
           },
           FeDetReq: [{
@@ -2542,7 +2606,7 @@ async function facturar() {
       💳 TOTAL: $${impTotal.toFixed(2)}
       
       📅 Fecha: ${fechaFactura.substring(6,8)}/${fechaFactura.substring(4,6)}/${fechaFactura.substring(0,4)}
-      🏪 Punto de Venta: 740
+      🏪 Punto de Venta: 524
       
       ¿Confirma que desea enviar esta factura a AFIP?
     `;
@@ -2645,6 +2709,61 @@ async function facturar() {
 💰 Total: $${impTotal.toFixed(2)}`;
       
       toast(mensajeExito, "success");
+      
+      // ===== GENERAR PDF DE LA FACTURA =====
+      try {
+        console.log('📄 Generando PDF de la factura...');
+        
+        // Obtener storeId del filtro de tienda
+        const storeId = document.getElementById("storeFilter")?.value || 
+                       document.getElementById('storeFilterRetail')?.value || 
+                       (state?.filtros?.store) || 
+                       (window.lastStore || 'BA001GC');
+        
+        // Preparar datos para el PDF
+        const pdfOpts = {
+          resultado: resultado,
+          afip: {
+            wsfev1: {
+              FeCabReq: {
+                CbteTipo: 6, // Factura B
+                PtoVta: 524
+              },
+              FeDetReq: [{
+                CbteFch: fechaFactura,
+                DocTipo: docTipo || 99,
+                DocNro: docNroFinal || 0
+              }]
+            },
+            tenant: {
+              cuit_emisor: 30708992301
+            }
+          },
+          totales: {
+            subtotal: impNeto,
+            impuestos: impIVA,
+            total: impTotal
+          },
+          items: state.carrito.items || [],
+          cliente: cliente,
+          pagos: state.carrito.pagos || [],
+          storeId: storeId
+        };
+        
+        // Generar PDF usando la función de pdf_pos.js
+        if (typeof window.generateInvoicePDF === 'function') {
+          await window.generateInvoicePDF(pdfOpts);
+          console.log('✅ PDF de factura generado exitosamente');
+          toast("📄 PDF de factura generado", "info");
+        } else {
+          console.warn('⚠️ Función generateInvoicePDF no encontrada');
+          toast("⚠️ No se pudo generar el PDF (función no disponible)", "warning");
+        }
+      } catch (pdfError) {
+        console.error('❌ Error al generar PDF de factura:', pdfError);
+        toast(`⚠️ Error al generar PDF: ${pdfError.message}`, "warning");
+        // No detener el proceso de facturación por un error en el PDF
+      }
       
       // ===== LIMPIAR CARRITO AUTOMÁTICAMENTE (SOLO CON FACTURACIÓN EXITOSA) =====
       console.log('🧹 Limpiando carrito después de facturación exitosa...');
@@ -2828,45 +2947,64 @@ function toast(msg) {
   setTimeout(() => div.remove(), 2500);
 }
 
-// ========================== ImÃ¡genes (lazy) ==========================
-async function obtenerImagenProducto(productId){
-  const defImg = '/static/img/default.jpg';
-  const cacheKey = `img_cache_${productId}`;
-  const cached = sessionStorage.getItem(cacheKey);
-  if (cached) return cached;
-  const checks = [1,2,3].map(i => ({ url: getImageUrl(productId,i,'medium'), i }));
-  const results = await Promise.all(checks.map(c => imageExists(c.url, productId, c.i).then(exists => ({ url:c.url, exists }))));
-  const first = results.find(r=>r.exists)?.url || defImg;
-  sessionStorage.setItem(cacheKey, first);
-  return first;
+// ========================== Imágenes (lazy loading - Mejorado de scripts.js) ==========================
+
+/***************************************
+ * Obtener Imagen del Producto (Usando Caché)
+ ***************************************/
+async function obtenerImagenProducto(productId) {
+    const defaultImage = "/static/img/default.jpg";
+    const cacheKey = `img_cache_${productId}`;
+    const cachedImage = sessionStorage.getItem(cacheKey);
+
+    if (cachedImage) {
+        return cachedImage;
+    }
+
+    const imageChecks = [1, 2, 3].map(i => ({
+        url: getImageUrl(productId, i),
+        index: i
+    }));
+
+    const results = await Promise.all(
+        imageChecks.map(check =>
+            imageExists(check.url, productId, check.index)
+                .then(exists => ({ url: check.url, exists }))
+        )
+    );
+
+    const firstValidImage = results.find(result => result.exists)?.url;
+    const finalImage = firstValidImage || defaultImage;
+
+    sessionStorage.setItem(cacheKey, finalImage);
+    return finalImage;
 }
 
-// Variante grid: usar medium (small no disponible)
+// Variante grid: usar medium (compatible con scripts.js)
 async function obtenerImagenProductoForGrid(productId){
-  const defImg = '/static/img/default.jpg';
-  const cacheKey = `img_cache_grid_${productId}`;
-  const cached = sessionStorage.getItem(cacheKey);
-  if (cached) return cached;
-  const checks = [1,2,3].map(i => ({ url: getImageUrl(productId,i,'medium'), i }));
-  const results = await Promise.all(checks.map(c => imageExists(c.url, productId, c.i).then(exists => ({ url:c.url, exists }))));
-  const first = results.find(r=>r.exists)?.url || defImg;
-  sessionStorage.setItem(cacheKey, first);
-  return first;
+  return await obtenerImagenProducto(productId);
 }
 
 function getImageUrl(productId, index, size='medium'){
-  const safe = (size==='small'||size==='medium'||size==='large') ? size : 'medium';
-  return `https://productimages.familiabercomat.com/${safe}/${productId}_000_00${index}.jpg`;
+  return `https://productimages.familiabercomat.com/${size}/${productId}_000_00${index}.jpg`;
 }
 
-function imageExists(url, productId, index){
+async function imageExists(url, productId, index) {
   const cacheKey = `img_cache_${productId}_${index}`;
-  const cached = localStorage.getItem(cacheKey);
-  if (cached !== null) return Promise.resolve(cached === 'true');
-  return new Promise(resolve => {
+  const cachedResult = localStorage.getItem(cacheKey);
+  if (cachedResult !== null) {
+    return cachedResult === 'true';
+  }
+  return new Promise((resolve) => {
     const img = new Image();
-    img.onload = () => { localStorage.setItem(cacheKey, 'true'); resolve(true); };
-    img.onerror = () => { localStorage.setItem(cacheKey, 'false'); resolve(false); };
+    img.onload = () => {
+      localStorage.setItem(cacheKey, 'true');
+      resolve(true);
+    };
+    img.onerror = () => {
+      localStorage.setItem(cacheKey, 'false');
+      resolve(false);
+    };
     img.src = url;
   });
 }
@@ -2875,37 +3013,72 @@ async function cargarImagenesCards(productos){
   for(const p of productos){
     const card = document.querySelector(`.card[data-product-id="${p.id}"]`);
     if(card){
+      const imageUrl = await obtenerImagenProducto(p.id);
       const img = card.querySelector('.product-image');
-      img.setAttribute('data-src', await obtenerImagenProductoForGrid(p.id));
+      img.setAttribute('data-src', imageUrl);
     }
   }
-  initLazyLoading();
+  initLazyLoading(); // Activar lazy loading después de actualizar data-src
 }
 
-function initLazyLoading(){
-  const lazyImages = document.querySelectorAll('img.lazyload');
-  if ('IntersectionObserver' in window){
-    const observer = new IntersectionObserver((entries, obs)=>{
-      entries.forEach(entry=>{
-        if(entry.isIntersecting){
-          const img = entry.target;
-          const dataSrc = img.getAttribute('data-src');
-          const container = img.closest('.image-container');
-          const spinner = container?.querySelector('.image-spinner');
-          const skeleton = container?.querySelector('.image-skeleton');
-          if (dataSrc){
-            img.src = dataSrc;
-            img.onload = ()=>{ if(spinner) spinner.style.display='none'; if (skeleton) skeleton.style.display='none'; img.classList.add('loaded'); img.classList.remove('lazyload'); obs.unobserve(img); };
-            img.onerror = ()=>{ if(spinner) spinner.style.display='none'; if (skeleton) skeleton.style.display='none'; img.src = '/static/img/default.jpg'; };
-            img.removeAttribute('data-src');
-          }
-        }
-      })
-    }, { rootMargin: '100px', threshold: 0.1 });
-    lazyImages.forEach(img=>{ if(img.getAttribute('data-src')) observer.observe(img); });
-  } else {
-    lazyImages.forEach(img=>{ const dataSrc=img.getAttribute('data-src'); if(dataSrc){ img.src=dataSrc; img.onload=()=>{ const cont=img.closest('.image-container'); const sp=cont?.querySelector('.image-spinner'); const sk=cont?.querySelector('.image-skeleton'); if(sp) sp.style.display='none'; if(sk) sk.style.display='none'; img.classList.add('loaded'); img.classList.remove('lazyload'); }; img.removeAttribute('data-src'); }});
-  }
+function initLazyLoading() {
+    const lazyImages = document.querySelectorAll("img.lazyload");
+
+    if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const img = entry.target;
+                    const dataSrc = img.getAttribute("data-src");
+                    const container = img.closest(".image-container");
+                    const spinner = container ? container.querySelector(".image-spinner") : null;
+                    const skeleton = container ? container.querySelector(".image-skeleton") : null;
+
+                    if (dataSrc) {
+                        img.src = dataSrc;
+                        img.onload = () => {
+                            if (spinner) spinner.style.display = "none"; // Ocultar spinner cuando la imagen carga
+                            if (skeleton) skeleton.style.display = "none"; // Ocultar skeleton
+                            img.classList.add("loaded");
+                            img.classList.remove("lazyload");
+                            observer.unobserve(img);
+                        };
+                        img.onerror = () => {
+                            if (spinner) spinner.style.display = "none"; // Ocultar spinner si falla
+                            if (skeleton) skeleton.style.display = "none"; // Ocultar skeleton
+                            img.src = "/static/img/default.jpg"; // Imagen por defecto en caso de error
+                        };
+                        img.removeAttribute("data-src");
+                    }
+                }
+            });
+        }, {
+            rootMargin: "100px",
+            threshold: 0.1
+        });
+
+        lazyImages.forEach(img => {
+            if (img.getAttribute("data-src")) {
+                observer.observe(img);
+            }
+        });
+    } else {
+        // Fallback para navegadores sin IntersectionObserver
+        lazyImages.forEach(img => {
+            const dataSrc = img.getAttribute("data-src");
+            if (dataSrc) {
+                img.src = dataSrc;
+                img.onload = () => {
+                    const container = img.closest(".image-container");
+                    const spinner = container ? container.querySelector(".image-spinner") : null;
+                    const skeleton = container ? container.querySelector(".image-skeleton") : null;
+                    if (spinner) spinner.style.display = "none";
+                    if (skeleton) skeleton.style.display = "none";
+                };
+                img.removeAttribute("data-src");
+            }
+        });
+    }
 }
 
 
@@ -3252,6 +3425,60 @@ function renderAttributesGroupedDynamic(attrs){
     console.warn('renderAttributesGroupedDynamic error', e);
   }
 }
+
+/***************************************
+ * Funciones de Limpieza de Caché (scripts.js compatible)
+ ***************************************/
+
+// Función para limpiar caché de imágenes
+function clearImageCache() {
+  const keys = Object.keys(localStorage);
+  keys.forEach(key => {
+    if (key.startsWith('img_cache_')) {
+      localStorage.removeItem(key);
+    }
+  });
+}
+
+function limpiarCacheImagenes() {
+    const keys = Object.keys(localStorage);
+    keys.forEach(key => {
+        if (key.startsWith("img_cache_")) {
+            localStorage.removeItem(key);
+        }
+    });
+}
+
+function limpiarCacheCada24Horas() {
+    const cacheKey = "ultimaLimpiezaCache";
+    const ultimaLimpieza = localStorage.getItem(cacheKey);
+    const ahora = Date.now();
+    const unDiaEnMilisegundos = 24 * 60 * 60 * 1000;
+
+    if (!ultimaLimpieza || (ahora - parseInt(ultimaLimpieza, 10)) > unDiaEnMilisegundos) {
+        limpiarCacheImagenes();
+        localStorage.setItem(cacheKey, ahora.toString());
+    }
+}
+
+function detectarHardRefresh() {
+    const navigationEntries = performance.getEntriesByType("navigation");
+
+    if (navigationEntries.length > 0 && navigationEntries[0].type === "reload") {
+        if (sessionStorage.getItem("ultimaRecarga") === "soft") {
+            limpiarCacheImagenes();
+        }
+        sessionStorage.setItem("ultimaRecarga", "hard");
+    } else {
+        sessionStorage.setItem("ultimaRecarga", "soft");
+    }
+}
+
+// Ejecutar limpieza al cargar la página
+document.addEventListener("DOMContentLoaded", () => {
+    limpiarCacheCada24Horas();
+    detectarHardRefresh();
+});
 
 function applySimulatorEnvelope(envelope){
   if (!envelope || envelope.type !== 'simulator:payment-selection') return;
