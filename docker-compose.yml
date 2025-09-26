@@ -16,6 +16,9 @@ services:
       - "/etc/ssl/familiabercomat:/etc/ssl/familiabercomat:ro"
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
     restart: unless-stopped
+    networks:
+      - default
+      - litecore_default  # ← AGREGAR ESTA RED
 
   web:
     build:
@@ -38,12 +41,10 @@ services:
       - servicesdb:/data/services_db
       - cache:/data/cache
       - sessions:/data/sessions
-      # Windows dev: PARQUET_CACHE_SOURCE=C:/cache | QA/PROD: /srv/data/parquet en el host
       - "${PARQUET_CACHE_SOURCE:-/srv/data/parquet}:/srv/data/parquet"
     user: "1000:1000"
     expose:
       - "8000"
-    # TEMP: publish 8000 for host-level debugging. Remove after verification.
     ports:
       - "8000:8000"
     labels:
@@ -60,11 +61,21 @@ services:
     depends_on:
       - traefik
     restart: unless-stopped
+    networks:
+      - default
+      - litecore_default  # ← AGREGAR ESTA RED TAMBIÉN
     healthcheck:
       test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5).getcode()==200 else 1)\""]
       interval: 20s
       timeout: 5s
       retries: 5
+
+# ← AGREGAR ESTA SECCIÓN DE REDES
+networks:
+  default:
+    name: mypos_default
+  litecore_default:
+    external: true
 
 volumes:
   staticfiles:
@@ -72,4 +83,3 @@ volumes:
   servicesdb:
   cache:
   sessions:
-
