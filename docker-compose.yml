@@ -18,7 +18,7 @@ services:
     restart: unless-stopped
     networks:
       - default
-      - litecore_default  # ← AGREGAR ESTA RED
+      - litecore_default
 
   web:
     build:
@@ -63,19 +63,12 @@ services:
     restart: unless-stopped
     networks:
       - default
-      - litecore_default  # ← AGREGAR ESTA RED TAMBIÉN
+      - litecore_default
     healthcheck:
       test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5).getcode()==200 else 1)\""]
       interval: 20s
       timeout: 5s
       retries: 5
-
-# ← AGREGAR ESTA SECCIÓN DE REDES
-networks:
-  default:
-    name: mypos_default
-  litecore_default:
-    external: true
 
 volumes:
   staticfiles:
@@ -83,3 +76,9 @@ volumes:
   servicesdb:
   cache:
   sessions:
+
+networks:
+  default:
+    name: mypos-qa_default
+  litecore_default:
+    external: true
