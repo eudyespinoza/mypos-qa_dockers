@@ -45,7 +45,7 @@ const $$ = (sel) => document.querySelectorAll(sel);
 const money = (n) => (n || 0).toLocaleString("es-AR", { style: "currency", currency: "ARS", minimumFractionDigits: 2 });
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 
-const INVOICES_API_URL = 'https://10.11.0.30/v1/invoices';
+const INVOICES_API_URL = 'https://invoice-qa.familiabercomat.com/v1/invoices';
 
 // NormalizaciÃ³n ligera (acentos/caso)
 function normalizeText(text = "") {

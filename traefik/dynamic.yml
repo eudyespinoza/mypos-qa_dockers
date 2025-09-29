@@ -9,11 +9,12 @@ http:
       headers:
         accessControlAllowOriginList:
           - "https://mypos-qa.familiabercomat.com"
+          - "https://invoice-qa.familiabercomat.com"
           - "http://localhost:3000"
         accessControlAllowMethods:
           - "GET"
           - "POST"
-          - "PUT" 
+          - "PUT"
           - "DELETE"
           - "OPTIONS"
         accessControlAllowHeaders:
@@ -23,6 +24,7 @@ http:
           - "Accept"
           - "Origin"
           - "Idempotency-Key"
+          - "X-API-TOKEN"
         accessControlAllowCredentials: true
         accessControlMaxAge: 86400
 
@@ -34,10 +36,10 @@ http:
       middlewares:
         - redirect-https
       service: noop
-    
+
     # Router para el microservicio de facturación
     invoice-api:
-      rule: "Host(`10.11.0.30`)"
+      rule: "Host(`invoice-qa.familiabercomat.com`)"
       entryPoints:
         - websecure
       service: invoice-service
@@ -50,7 +52,7 @@ http:
       loadBalancer:
         servers:
           - url: "http://127.0.0.1"
-    
+
     # Servicio para el microservicio de facturación
     invoice-service:
       loadBalancer:
@@ -62,6 +64,6 @@ tls:
     # Certificado para familiabercomat.com (no tocar)
     - certFile: /etc/ssl/familiabercomat/_.familiabercomat.com.crt
       keyFile: /etc/ssl/familiabercomat/_.familiabercomat.com_key.pem
-    # Certificado para servidor 10.11.0.30
+    # Certificado para servidor 10.11.0.30 (opcional, puede quedarse)
     - certFile: /etc/ssl/server/server.crt
       keyFile: /etc/ssl/server/server.key
