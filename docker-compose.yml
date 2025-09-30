@@ -19,7 +19,6 @@ services:
     restart: unless-stopped
     networks:
       - default
-      - litecore_default
 
   web:
     build:
@@ -45,9 +44,7 @@ services:
       - "${PARQUET_CACHE_SOURCE:-/srv/data/parquet}:/srv/data/parquet"
     user: "1000:1000"
     expose:
-      - "8000"
-    ports:
-      - "8000:8000"
+      - "8000"  # Traefik accederá por la red; no mapeamos al host para evitar hairpin
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.mypos-https.rule=Host(`mypos-qa.familiabercomat.com`)"
@@ -59,12 +56,12 @@ services:
       - "traefik.http.routers.mypos-http.middlewares=redirect-https@file"
       - "traefik.http.routers.mypos-http.service=mypos"
       - "traefik.http.services.mypos.loadbalancer.server.port=8000"
+      - "traefik.docker.network=mypos-qa_default"
     depends_on:
       - traefik
     restart: unless-stopped
     networks:
       - default
-      - litecore_default
     healthcheck:
       test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5).getcode()==200 else 1)\""]
       interval: 20s
@@ -80,6 +77,4 @@ volumes:
 
 networks:
   default:
-    name: mypos-qa_default
-  litecore_default:
-    external: true
+    name: mypos-qa_default  # red única compartida por todos

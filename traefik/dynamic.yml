@@ -4,12 +4,13 @@ http:
       redirectScheme:
         scheme: https
         permanent: true
-    
+
     cors-headers:
       headers:
         accessControlAllowOriginList:
           - "https://mypos-qa.familiabercomat.com"
           - "https://invoice-qa.familiabercomat.com"
+          - "https://litecore-qa.familiabercomat.com"
           - "http://localhost:3000"
         accessControlAllowMethods:
           - "GET"
@@ -29,6 +30,7 @@ http:
         accessControlMaxAge: 86400
 
   routers:
+    # Redirige todo HTTP a HTTPS
     http-catchall:
       rule: "HostRegexp(`{any:.+}`)"
       entryPoints:
@@ -37,34 +39,17 @@ http:
         - redirect-https
       service: noop
 
-    # Router para el microservicio de facturación
-    invoice-api:
-      rule: "Host(`invoice-qa.familiabercomat.com`)"
-      entryPoints:
-        - websecure
-      service: invoice-service
-      tls: true
-      middlewares:
-        - cors-headers
-
   services:
     noop:
       loadBalancer:
         servers:
           - url: "http://127.0.0.1"
 
-    # Servicio para el microservicio de facturación
-    invoice-service:
-      loadBalancer:
-        servers:
-          - url: "http://invoice-api-ssl:8003"
-          - url: "http://10.11.0.30:8003"
-
 tls:
   certificates:
-    # Certificado para familiabercomat.com (no tocar)
+    # Certificado wildcard para *.familiabercomat.com
     - certFile: /etc/ssl/familiabercomat/_.familiabercomat.com.crt
       keyFile: /etc/ssl/familiabercomat/_.familiabercomat.com_key.pem
-    # Certificado para servidor 10.11.0.30 (opcional, puede quedarse)
+    # Certificado del servidor 10.11.0.30 (opcional; puedes dejarlo o quitarlo)
     - certFile: /etc/ssl/server/server.crt
       keyFile: /etc/ssl/server/server.key
