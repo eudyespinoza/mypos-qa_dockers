@@ -57,6 +57,7 @@ http:
     invoice-service:
       loadBalancer:
         servers:
+          - url: "http://invoice-api-ssl:8003"
           - url: "http://10.11.0.30:8003"
 
 tls:
