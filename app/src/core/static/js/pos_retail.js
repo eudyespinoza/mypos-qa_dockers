@@ -2242,25 +2242,25 @@ window.__showInvoicePreviewModal = function(ctx){
 // ========================== FacturaciÃ³n AFIP ==========================
 async function facturar() {
   if (!state.carrito.items.length) {
-    toast("El carrito está vacío.");
+    toast("El carrito está vacío.", "danger");
     return;
   }
-  
+
   try {
     // Preparar datos para AFIP
     const totales = calcularTotales();
     const cliente = state.carrito?.cliente || null;
-    
+
     // ===== VALIDACIONES OBLIGATORIAS =====
-    
+
     // 1. Validar que hay items en el carrito
     if (!state.carrito.items || state.carrito.items.length === 0) {
       toast("❌ Error: No hay productos en el carrito para facturar.", "danger");
       return;
     }
-    
+
     // 2. Validar que todos los items tienen precio válido
-    const itemsInvalidos = state.carrito.items.filter(item => 
+    const itemsInvalidos = state.carrito.items.filter(item =>
       !item.precio || isNaN(item.precio) || Number(item.precio) <= 0
     );
     if (itemsInvalidos.length > 0) {
@@ -2268,101 +2268,116 @@ async function facturar() {
       console.error("Items con precio inválido:", itemsInvalidos);
       return;
     }
-    
+
     // 3. Validar que el total es mayor a 0
     if (!totales.total || totales.total <= 0) {
       toast("❌ Error: El total de la factura debe ser mayor a $0.", "danger");
       return;
     }
-    
+
     // 4. Validar NIF del cliente
     const nifCliente = cliente?.nif || cliente?.numero_cliente || "0";
-    
+
     // Si hay cliente seleccionado, validar que tenga NIF válido
     if (cliente && (!nifCliente || nifCliente === "0" || nifCliente.trim() === "")) {
       toast("❌ Error: El cliente seleccionado debe tener un DNI/CUIT válido.", "danger");
       return;
     }
-    
+
     // 5. Validar formato del NIF (solo números para DNI/CUIT)
     if (nifCliente !== "0" && !/^\d+$/.test(nifCliente.replace(/[-]/g, ''))) {
       toast("❌ Error: El DNI/CUIT debe contener solo números.", "danger");
       return;
     }
-    
+
     // 6. Validar longitud del NIF
     const nifLimpio = nifCliente.replace(/[-]/g, '');
     if (nifCliente !== "0" && (nifLimpio.length < 7 || nifLimpio.length > 11)) {
       toast("❌ Error: El DNI debe tener entre 7-8 dígitos y el CUIT 11 dígitos.", "danger");
       return;
     }
-    
+
     // ===== FIN VALIDACIONES =====
-    
-    // Calcular montos para AFIP (sin descuentos en base imponible como simplificación inicial)
-    const impNeto = totales.subtotal - totales.descuentos; // Base sin IVA después de descuentos
-    const impIVA = totales.impuestos; // Total de IVA
-    const impTotal = totales.total; // Total final
-    
+
+    // ✅ CALCULAR MONTOS PARA AFIP CON REDONDEO CORRECTO
+    const impNeto = parseFloat((totales.subtotal - totales.descuentos).toFixed(2));
+    const impIVA = parseFloat(totales.impuestos.toFixed(2));
+    const impTotConc = 0.00;
+    const impOpEx = 0.00;
+    const impTrib = 0.00;
+
+    // Calcular ImpTotal como suma exacta de componentes (como requiere AFIP)
+    const impTotal = parseFloat((impNeto + impIVA + impTotConc + impOpEx + impTrib).toFixed(2));
+
+    console.log('🧮 Verificación de montos para AFIP:');
+    console.log('  - ImpNeto:', impNeto);
+    console.log('  - ImpIVA:', impIVA);
+    console.log('  - ImpTotConc:', impTotConc);
+    console.log('  - ImpOpEx:', impOpEx);
+    console.log('  - ImpTrib:', impTrib);
+    console.log('  - ImpTotal (calculado):', impTotal);
+    console.log('  - Total original:', totales.total);
+    console.log('  - Diferencia:', Math.abs(impTotal - totales.total));
+
     // Log para verificar el NIF que se enviará
     console.log('🔍 Verificando NIF del cliente:');
     console.log('Cliente completo:', cliente);
     console.log('NIF extraído:', nifCliente);
     console.log('Tipo de dato:', typeof nifCliente);
-    
+
     // ===== VALIDACIONES ADICIONALES DE MONTOS =====
-    
+
     // 7. Validar montos calculados
     if (isNaN(impNeto) || impNeto < 0) {
       toast("❌ Error: Monto neto inválido calculado.", "danger");
       console.error("Monto neto inválido:", impNeto, "Totales:", totales);
       return;
     }
-    
+
     if (isNaN(impIVA) || impIVA < 0) {
       toast("❌ Error: Monto de IVA inválido calculado.", "danger");
       console.error("Monto IVA inválido:", impIVA, "Totales:", totales);
       return;
     }
-    
+
     if (isNaN(impTotal) || impTotal <= 0) {
       toast("❌ Error: Monto total inválido calculado.", "danger");
       console.error("Monto total inválido:", impTotal, "Totales:", totales);
       return;
     }
-    
+
     console.log('✅ Todas las validaciones pasaron exitosamente');
     console.log('📊 Montos calculados:', { impNeto, impIVA, impTotal });
-    
+
     // Generar timestamps únicos
     const ahora = new Date();
     const fechaFactura = ahora.toISOString().slice(0,10).replace(/-/g, ''); // YYYYMMDD
     const timestamp = Date.now();
-    
+
     // ===== VALIDACIONES ADICIONALES DE TIMESTAMP =====
-    
+
     // 8. Validar fecha de factura
     if (!fechaFactura || fechaFactura.length !== 8 || !/^\d{8}$/.test(fechaFactura)) {
       toast("❌ Error: No se pudo generar fecha válida para la factura.", "danger");
       console.error("Fecha de factura inválida:", fechaFactura);
       return;
     }
-    
+
     // 9. Validar timestamp único
     if (!timestamp || isNaN(timestamp)) {
       toast("❌ Error: No se pudo generar timestamp único.", "danger");
       console.error("Timestamp inválido:", timestamp);
       return;
     }
-    
+
     console.log('📅 Fecha y timestamp validados:', { fechaFactura, timestamp });
-    
+
     // ===== VALIDACIÓN Y DETERMINACIÓN DEL TIPO DE DOCUMENTO =====
-    
+
     // Determinar tipo de documento según el NIF
     let docTipo;
     let docNro;
-    
+
     if (nifCliente === "0") {
       // Consumidor final - usar tipo 99 pero mantener DocNro como 0
       docTipo = 99; // Sin identificar
@@ -2373,7 +2388,7 @@ async function facturar() {
         // DNI
         docTipo = 96;
         docNro = parseInt(nifNumerico);
-        
+
         // Validar que el DNI sea válido después de parseInt
         if (isNaN(docNro) || docNro <= 0) {
           toast("❌ Error: DNI no válido para AFIP.", "danger");
@@ -2384,7 +2399,7 @@ async function facturar() {
         // CUIT
         docTipo = 80;
         docNro = parseInt(nifNumerico);
-        
+
         // Validar que el CUIT sea válido después de parseInt
         if (isNaN(docNro) || docNro <= 0) {
           toast("❌ Error: CUIT no válido para AFIP.", "danger");
@@ -2397,17 +2412,17 @@ async function facturar() {
         return;
       }
     }
-    
+
     // ===== ENVIAR SIEMPRE EL NIF REAL EN DOCNRO =====
     // Convertir el NIF original a número para DocNro (siempre el NIF real)
     const docNroFinal = parseInt(nifCliente) || 0;
-    
+
     console.log('📋 Configuración de documento para AFIP:');
     console.log('  - NIF original:', nifCliente);
     console.log('  - DocTipo determinado:', docTipo, docTipo === 99 ? '(Sin identificar)' : docTipo === 96 ? '(DNI)' : '(CUIT)');
     console.log('  - DocNro que se enviará:', docNroFinal.toString(), '(como string)');
     console.log('  - Tipo de DocNro final:', typeof docNroFinal.toString());
-    
+
     // Payload para el microservicio AFIP
     const afipPayload = {
       schema: "wsfe.envelope",
@@ -2439,125 +2454,125 @@ async function facturar() {
             CbteDesde: 0,                        // Autonumeración automática (número, no string)
             CbteHasta: 0,                        // Autonumeración automática (número, no string)
             CbteFch: fechaFactura,
-            ImpTotal: parseFloat(impTotal.toFixed(2)),
-            ImpTotConc: parseFloat("0.00"),      // Float con decimales explícitos
-            ImpNeto: parseFloat(impNeto.toFixed(2)),
-            ImpOpEx: parseFloat("0.00"),         // Float con decimales explícitos
-            ImpIVA: parseFloat(impIVA.toFixed(2)),
-            ImpTrib: parseFloat("0.00"),         // Float con decimales explícitos
+            ImpTotal: impTotal,                  // ✅ Suma exacta de componentes
+            ImpTotConc: impTotConc,             // ✅ Consistente
+            ImpNeto: impNeto,                   // ✅ Redondeado
+            ImpOpEx: impOpEx,                   // ✅ Consistente
+            ImpIVA: impIVA,                     // ✅ Redondeado
+            ImpTrib: impTrib,                   // ✅ Consistente
             MonId: "PES",
-            MonCotiz: parseFloat("1.00"),        // Float con decimales explícitos
+            MonCotiz: 1.00,                     // Float con decimales explícitos
             Iva: [{
               Id: 5,
-              BaseImp: parseFloat(impNeto.toFixed(2)),
-              Importe: parseFloat(impIVA.toFixed(2))
+              BaseImp: impNeto,                 // ✅ Consistente con ImpNeto
+              Importe: impIVA                   // ✅ Consistente con ImpIVA
             }]
           }]
         }
       }
     };
-    
+
     // ===== VALIDACIONES FINALES DEL PAYLOAD =====
-    
+
     // 10. Validar estructura del payload
     if (!afipPayload.tenant?.cuit_emisor) {
       toast("❌ Error: CUIT emisor no configurado.", "danger");
       console.error("CUIT emisor faltante en payload");
       return;
     }
-    
+
     if (!afipPayload.trace?.request_id) {
       toast("❌ Error: ID de request no generado.", "danger");
       console.error("Request ID faltante en payload");
       return;
     }
-    
+
     if (!afipPayload.afip?.wsfev1?.FeCabReq || !afipPayload.afip?.wsfev1?.FeDetReq) {
       toast("❌ Error: Estructura AFIP incompleta.", "danger");
       console.error("Estructura AFIP faltante en payload");
       return;
     }
-    
+
     const detReq = afipPayload.afip.wsfev1.FeDetReq[0];
     if (!detReq) {
       toast("❌ Error: Detalle de factura no encontrado.", "danger");
       console.error("FeDetReq faltante");
       return;
     }
-    
+
     // 11. Validar campos obligatorios del detalle
     if (typeof detReq.DocNro !== 'string' || detReq.DocNro === "") {
       toast("❌ Error: Número de documento del cliente inválido (debe ser string).", "danger");
       console.error("DocNro inválido:", detReq.DocNro, "Tipo:", typeof detReq.DocNro);
       return;
     }
-    
+
     if (!detReq.CbteFch || detReq.CbteFch.length !== 8) {
       toast("❌ Error: Fecha de comprobante inválida.", "danger");
       console.error("CbteFch inválido:", detReq.CbteFch);
       return;
     }
-    
+
     if (typeof detReq.ImpTotal !== 'number' || isNaN(detReq.ImpTotal) || detReq.ImpTotal <= 0) {
       toast("❌ Error: Importe total inválido.", "danger");
       console.error("ImpTotal inválido:", detReq.ImpTotal);
       return;
     }
-    
+
     if (typeof detReq.ImpNeto !== 'number' || isNaN(detReq.ImpNeto) || detReq.ImpNeto < 0) {
       toast("❌ Error: Importe neto inválido.", "danger");
       console.error("ImpNeto inválido:", detReq.ImpNeto);
       return;
     }
-    
+
     if (typeof detReq.ImpIVA !== 'number' || isNaN(detReq.ImpIVA) || detReq.ImpIVA < 0) {
       toast("❌ Error: Importe de IVA inválido.", "danger");
       console.error("ImpIVA inválido:", detReq.ImpIVA);
       return;
     }
-    
+
     // Validar que los campos float sean efectivamente float
     if (typeof detReq.MonCotiz !== 'number' || isNaN(detReq.MonCotiz)) {
       toast("❌ Error: Cotización de moneda inválida.", "danger");
       console.error("MonCotiz inválido:", detReq.MonCotiz, "Tipo:", typeof detReq.MonCotiz);
       return;
     }
-    
+
     if (typeof detReq.ImpTotConc !== 'number' || isNaN(detReq.ImpTotConc)) {
       toast("❌ Error: Importe total conceptos inválido.", "danger");
       console.error("ImpTotConc inválido:", detReq.ImpTotConc, "Tipo:", typeof detReq.ImpTotConc);
       return;
     }
-    
+
     if (typeof detReq.ImpOpEx !== 'number' || isNaN(detReq.ImpOpEx)) {
       toast("❌ Error: Importe operaciones exentas inválido.", "danger");
       console.error("ImpOpEx inválido:", detReq.ImpOpEx, "Tipo:", typeof detReq.ImpOpEx);
       return;
     }
-    
+
     if (typeof detReq.ImpTrib !== 'number' || isNaN(detReq.ImpTrib)) {
       toast("❌ Error: Importe tributos inválido.", "danger");
       console.error("ImpTrib inválido:", detReq.ImpTrib, "Tipo:", typeof detReq.ImpTrib);
       return;
     }
-    
+
     // 12. Validar array de IVA
     if (!detReq.Iva || !Array.isArray(detReq.Iva) || detReq.Iva.length === 0) {
       toast("❌ Error: Información de IVA faltante.", "danger");
       console.error("Array Iva inválido:", detReq.Iva);
       return;
     }
-    
+
     const ivaItem = detReq.Iva[0];
     if (!ivaItem || isNaN(ivaItem.BaseImp) || isNaN(ivaItem.Importe)) {
       toast("❌ Error: Datos de IVA inválidos.", "danger");
       console.error("Datos IVA inválidos:", ivaItem);
       return;
     }
-    
+
     console.log('🚀 Payload validado exitosamente, enviando a AFIP...');
     console.log('📦 Payload completo:', JSON.stringify(afipPayload, null, 2));
-    
+
     // ===== VERIFICACIÓN DE TIPOS DE DATOS =====
     const detalleReq = afipPayload.afip.wsfev1.FeDetReq[0];
     console.log('🔍 Verificación de tipos de datos en FeDetReq:');
@@ -2569,9 +2584,9 @@ async function facturar() {
     console.log('  - ImpTotal:', detalleReq.ImpTotal, '(tipo:', typeof detalleReq.ImpTotal, ')');
     console.log('  - ImpNeto:', detalleReq.ImpNeto, '(tipo:', typeof detalleReq.ImpNeto, ')');
     console.log('  - ImpIVA:', detalleReq.ImpIVA, '(tipo:', typeof detalleReq.ImpIVA, ')');
-    
+
     // ===== VALIDACIÓN ADICIONAL DEL JSON =====
-    
+
     // Verificar que el JSON sea serializable
     let jsonString;
     try {
@@ -2584,42 +2599,42 @@ async function facturar() {
       console.error("Payload problemático:", afipPayload);
       return;
     }
-    
+
     // Verificar que no hay valores indefinidos o null problemáticos
     if (jsonString.includes('null') || jsonString.includes('undefined')) {
       console.warn('⚠️ El payload contiene valores null/undefined - revisando...');
       console.log('🔍 JSON serializado:', jsonString);
     }
-    
+
     console.log(`🌐 Enviando request a: ${INVOICES_API_URL}`);
     console.log('🔑 Headers incluidos: Content-Type, X-API-TOKEN, Idempotency-Key');
-    
+
     // ===== CONFIRMACIÓN FINAL DEL USUARIO =====
-    
+
     // Mostrar resumen de la factura para confirmación
     const resumenFactura = `
       🧾 RESUMEN DE FACTURA
-      
+
       👤 Cliente: ${cliente?.nombre || 'Consumidor Final'}
       📄 ${docTipo === 99 ? 'Sin documento' : (docTipo === 96 ? 'DNI' : 'CUIT')}: ${docNro || 'N/A'}
-      
+
       💰 Subtotal: $${impNeto.toFixed(2)}
       📊 IVA (21%): $${impIVA.toFixed(2)}
       💳 TOTAL: $${impTotal.toFixed(2)}
-      
+
       📅 Fecha: ${fechaFactura.substring(6,8)}/${fechaFactura.substring(4,6)}/${fechaFactura.substring(0,4)}
       🏪 Punto de Venta: 524
-      
+
       ¿Confirma que desea enviar esta factura a AFIP?
     `;
-    
+
     if (!confirm(resumenFactura)) {
       toast("❌ Facturación cancelada por el usuario.", "warning");
       return;
     }
-    
+
     console.log('✅ Usuario confirmó el envío de la factura');
-    
+
     // Bloquear pantalla con blur mientras se procesa
     const blurOverlay = document.createElement('div');
     blurOverlay.id = 'facturacion-blur';
@@ -2641,7 +2656,7 @@ async function facturar() {
     `;
     blurOverlay.innerHTML = '<div><i class="bi bi-receipt me-2"></i>Generando factura...</div>';
     document.body.appendChild(blurOverlay);
-    
+
     try {
       // Llamar al microservicio AFIP
       console.log('🚀 Enviando request a AFIP...');
@@ -2653,7 +2668,7 @@ async function facturar() {
         'Idempotency-Key': `factura-pos-${timestamp}`
       });
       console.log('📦 Body length:', JSON.stringify(afipPayload).length);
-      
+
       const response = await fetch(INVOICES_API_URL, {
         method: 'POST',
         headers: {
@@ -2670,58 +2685,52 @@ async function facturar() {
       if (!response.ok) {
         let errorMsg = `Error HTTP ${response.status}`;
         let errorDetails = null;
-        
+
         try {
           const errorData = await response.json();
           errorDetails = errorData;
           errorMsg = errorData.detail || errorData.error_code || errorData.message || errorMsg;
-          
+
           console.error('❌ Error detallado del servidor:', JSON.stringify(errorData, null, 2));
           console.error('❌ Error en el payload enviado:');
           console.error('📦 Payload que causó el error:', JSON.stringify(afipPayload, null, 2));
-          
+
         } catch(e) {
           console.error('❌ No se pudo parsear la respuesta de error:', e);
+          errorMsg = `Error ${response.status}: ${response.statusText}`;
         }
-        
+
         console.error('❌ Error en la facturación - Estado HTTP:', response.status);
         console.error('❌ Carrito NO será limpiado debido al error');
+
+        // Mostrar error específico en toast
+        toast(`❌ Error al facturar: ${errorMsg}`, "danger");
         throw new Error(errorMsg);
       }
 
       // ✅ Respuesta exitosa (HTTP 200-299)
       console.log('✅ Facturación exitosa - Estado HTTP:', response.status);
-      
+
       const resultado = await response.json();
       console.log('Respuesta completa del servicio AFIP:', JSON.stringify(resultado, null, 2));
-      
+
       // Validar que la respuesta contiene los campos esperados
       if (!resultado.cbte_nro || !resultado.cae) {
         console.error('❌ Respuesta de AFIP incompleta:', resultado);
+        toast("❌ Error: Respuesta de AFIP incompleta - faltan campos obligatorios.", "danger");
         throw new Error('Respuesta de AFIP incompleta - faltan campos obligatorios');
       }
-      
-      // Mostrar resultado exitoso
-      const clienteNombre = cliente?.nombre || cliente?.nombre_cliente || 'Consumidor Final';
-      const mensajeExito = `✅ Factura autorizada exitosamente
-📄 Número: ${resultado.cbte_nro}
-🔐 CAE: ${resultado.cae}
-📅 Vencimiento: ${resultado.cae_vto}
-👤 Cliente: ${clienteNombre}
-💰 Total: $${impTotal.toFixed(2)}`;
-      
-      toast(mensajeExito, "success");
-      
+
       // ===== GENERAR PDF DE LA FACTURA =====
       try {
         console.log('📄 Generando PDF de la factura...');
-        
+
         // Obtener storeId del filtro de tienda
-        const storeId = document.getElementById("storeFilter")?.value || 
-                       document.getElementById('storeFilterRetail')?.value || 
-                       (state?.filtros?.store) || 
+        const storeId = document.getElementById("storeFilter")?.value ||
+                       document.getElementById('storeFilterRetail')?.value ||
+                       (state?.filtros?.store) ||
                        (window.lastStore || 'BA001GC');
-        
+
         // Preparar datos para el PDF
         const pdfOpts = {
           resultado: resultado,
@@ -2751,12 +2760,12 @@ async function facturar() {
           pagos: state.carrito.pagos || [],
           storeId: storeId
         };
-        
+
         // Generar PDF usando la función de pdf_pos.js
         if (typeof window.generateInvoicePDF === 'function') {
           await window.generateInvoicePDF(pdfOpts);
           console.log('✅ PDF de factura generado exitosamente');
-          toast("📄 PDF de factura generado", "info");
+          // El PDF sirve como indicador de éxito, no necesitamos toast adicional
         } else {
           console.warn('⚠️ Función generateInvoicePDF no encontrada');
           toast("⚠️ No se pudo generar el PDF (función no disponible)", "warning");
@@ -2766,7 +2775,7 @@ async function facturar() {
         toast(`⚠️ Error al generar PDF: ${pdfError.message}`, "warning");
         // No detener el proceso de facturación por un error en el PDF
       }
-      
+
       // ===== LIMPIAR CARRITO AUTOMÁTICAMENTE (SOLO CON FACTURACIÓN EXITOSA) =====
       console.log('🧹 Limpiando carrito después de facturación exitosa...');
       console.log('🛒 Estado del carrito antes del vaciado:', {
@@ -2774,7 +2783,7 @@ async function facturar() {
         cliente: state.carrito.cliente?.nombre || 'Sin cliente',
         total: calcularTotales().total
       });
-      
+
       // Limpiar todos los datos del carrito
       state.carrito.items = [];
       state.carrito.cliente = null;
@@ -2783,21 +2792,21 @@ async function facturar() {
       state.carrito.descMotivo = "";
       state.carrito.logistica = {};
       state.carrito.pagos = [];
-      
+
       // Actualizar la interfaz inmediatamente
       renderCarrito();
       save();
       saveCartRemote();
-      
+
       // ===== LIMPIAR ELEMENTOS ADICIONALES DE LA UI =====
-      
+
       // Limpiar campo de búsqueda de cliente
       const clientSearchInput = document.getElementById('clientSearchInput');
       if (clientSearchInput) {
         clientSearchInput.value = '';
         console.log('🧹 Campo de búsqueda de cliente limpiado');
       }
-      
+
       // Limpiar cualquier modal de cliente que pueda estar abierto
       const clientModal = document.getElementById('clientSearchModal') || document.getElementById('modalClientes');
       if (clientModal && clientModal.classList.contains('show')) {
@@ -2805,19 +2814,19 @@ async function facturar() {
         clientModal.classList.remove('show');
         console.log('🧹 Modal de cliente cerrado');
       }
-      
+
       console.log('✅ Carrito limpiado exitosamente');
       console.log('🛒 Estado del carrito después del vaciado:', {
         items: state.carrito.items.length,
         cliente: state.carrito.cliente,
         total: calcularTotales().total
       });
-      
+
       // Toast adicional confirmando la limpieza del carrito
       setTimeout(() => {
         toast("🧹 Carrito limpiado automáticamente", "info");
       }, 2000);
-      
+
     } finally {
       // Remover blur overlay
       const overlay = document.getElementById('facturacion-blur');
@@ -2833,7 +2842,8 @@ async function facturar() {
       cliente: state.carrito.cliente?.nombre || 'Sin cliente',
       total: calcularTotales().total
     });
-    
+
+    // Mostrar error en toast
     toast(`❌ Error al facturar: ${e.message}`, "danger");
     
     // Asegurar que el blur overlay se remueva en caso de error
