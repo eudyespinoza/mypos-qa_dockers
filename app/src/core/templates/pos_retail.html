@@ -83,7 +83,7 @@
   </nav>
 
   <!-- Contenido principal -->
-  <main class="container-fluid py-3">
+  <main id="posRetail" class="container-fluid py-3">
     <div class="row g-3 align-items-start">
       <!-- Panel filtros / bÃºsqueda -->
       <div class="col-12">
@@ -94,7 +94,7 @@
               <div class="flex-grow-1">
                 <div class="input-group input-group-sm search-floating">
                   <span class="input-group-text bg-transparent border-0"><i class="bi bi-search"></i></span>
-                  <input id="inputBuscar" type="text" class="form-control form-control-sm border-0" placeholder="Buscar por nombre, SKU, categor&iacute;a... (Ctrl + K)">
+                  <input id="inputBuscar" type="text" class="form-control form-control-sm border-0" placeholder="Buscar por nombre o SKU... (Ctrl + K)" aria-label="Buscar productos por nombre o SKU">
                 </div>
               </div>
               <div class="d-none d-md-block" style="min-width: 180px;">
@@ -130,58 +130,63 @@
             </div>
             <!-- Chips de filtros activos -->
             <div id="activeFiltersChips" class="d-flex flex-wrap gap-2 mb-2"></div>
-            <div class="row g-2 align-items-end collapse advancedFilters mb-2">
-              <div class="col-12 col-md-2">
-                <label class="form-label">Sucursal</label>
-                <select id="storeFilterRetail" class="form-select">
-                  {% for store in stores %}
-                    <option value="{{ store }}" {% if store == last_store %}selected{% endif %}>{{ store }}</option>
-                  {% endfor %}
-                </select>
-              </div>
-              <div class="col-6 col-md-2">
-                <label class="form-label">Categor&iacute;a</label>
-                <select id="selectCategoria" class="form-select">
-                  <option value="">Todas</option>
-                </select>
-              </div><div class="col-6 col-md-2 d-grid">
-                <button id="btnLimpiarFiltrosSec" class="btn btn-outline-secondary"><!--dup-->
-                  <i class="bi bi-eraser"></i> Limpiar
-                </button>
-              </div>
-            </div>
-            </div>
-            <div class="row g-2 mt-2 collapse advancedFilters mb-2">
-              <div class="col-12 col-md-3">
-                <label class="form-label">Grupo Cobertura</label>
-                <select id="coverageGroupFilterRetail" class="form-select">
-                  <option value="">Todos</option>
-                </select>
-              </div>
-              <div class="col-12 col-md-4">
-                <label class="form-label">Precio (m&iacute;n - m&aacute;x)</label>
-                <div class="d-flex gap-2">
-                  <input type="number" id="minPriceRetail" class="form-control" placeholder="Min" min="0" step="0.01">
-                  <input type="number" id="maxPriceRetail" class="form-control" placeholder="Max" min="0" step="0.01">
+            
+            <!-- Filtros Avanzados: diseño compacto horizontal -->
+            <div class="collapse advancedFilters">
+              <div class="compact-filters-grid">
+                <!-- Fila 1: Selectores principales -->
+                <div class="filter-row">
+                  <div class="filter-item">
+                    <label class="form-label">Sucursal</label>
+                    <select id="storeFilterRetail" class="form-select form-select-sm">
+                      {% for store in stores %}
+                        <option value="{{ store }}" {% if store == last_store %}selected{% endif %}>{{ store }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="filter-item">
+                    <label class="form-label">Categor&iacute;a</label>
+                    <select id="selectCategoria" class="form-select form-select-sm">
+                      <option value="">Todas</option>
+                    </select>
+                  </div>
+                  <div class="filter-item">
+                    <label class="form-label">Grupo Cobertura</label>
+                    <select id="coverageGroupFilterRetail" class="form-select form-select-sm">
+                      <option value="">Todos</option>
+                    </select>
+                  </div>
+                  <div class="filter-item filter-item-price">
+                    <label class="form-label">Precio</label>
+                    <div class="d-flex gap-1">
+                      <input type="number" id="minPriceRetail" class="form-control form-control-sm" placeholder="Min" min="0" step="0.01">
+                      <input type="number" id="maxPriceRetail" class="form-control form-control-sm" placeholder="Max" min="0" step="0.01">
+                    </div>
+                  </div>
                 </div>
-              </div>
-              <div class="col-12 col-md-7 align-self-end">
-                <div class="d-flex gap-3 flex-wrap">
-                  <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="stockPos" checked>
-                    <label class="form-check-label" for="stockPos">Stock positivo</label>
+
+                <!-- Fila 2: Checkboxes compactos -->
+                <div class="filter-row filter-row-checks">
+                  <div class="filter-checks-group">
+                    <span class="filter-group-label">Stock:</span>
+                    <div class="form-check form-check-inline">
+                      <input class="form-check-input" type="checkbox" id="stockPos" checked>
+                      <label class="form-check-label" for="stockPos">Positivo</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                      <input class="form-check-input" type="checkbox" id="stockZero" checked>
+                      <label class="form-check-label" for="stockZero">Cero</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                      <input class="form-check-input" type="checkbox" id="stockNeg" checked>
+                      <label class="form-check-label" for="stockNeg">Negativo</label>
+                    </div>
                   </div>
-                  <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="stockZero" checked>
-                    <label class="form-check-label" for="stockZero">Stock cero</label>
-                  </div>
-                  <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="stockNeg" checked>
-                    <label class="form-check-label" for="stockNeg">Stock negativo</label>
-                  </div>
-                  <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="excludeSpecialRetail" checked>
-                    <label class="form-check-label" for="excludeSpecialRetail">Ocultar Outlet / Saldo / 2da / Lote</label>
+                  <div class="filter-checks-group">
+                    <div class="form-check form-check-inline">
+                      <input class="form-check-input" type="checkbox" id="excludeSpecialRetail" checked>
+                      <label class="form-check-label" for="excludeSpecialRetail">Ocultar Outlet/Saldo/2da/Lote</label>
+                    </div>
                   </div>
                 </div>
               </div>

@@ -152,7 +152,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       const sel = document.getElementById('storeFilterRetail');
       if (sel) sel.value = state.filtros.store;
     }
-  } catch {}
+  } catch (e) {}
+  try {
+    const btn = document.getElementById('btnToggleTheme');
+    const setIcon = (theme) => { if (!btn) return; btn.innerHTML = theme === 'light' ? '<i class="bi bi-moon-stars"></i>' : '<i class="bi bi-sun"></i>'; };
+    setIcon(state.tema);
+    btn?.addEventListener('click', toggleTheme);
+  } catch (e) { }
 
   $("#selectCategoria").addEventListener("change", (e) => {
     state.filtros.categoria = e.target.value;
@@ -496,7 +502,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   } catch(_) { /* noop */ }
 
   // Nota: Bootstrap maneja data-bs-toggle/modal por sí mismo. No forzar aquí.
-});
 
 // ========================== Escáner QR / Barras (portado de legacy) ==========================
 let __videoStreamRetail = null;
@@ -3913,7 +3918,6 @@ function wireGenericFilters(){
     document.getElementById(id)?.addEventListener('input', apply);
     document.getElementById(id)?.addEventListener('change', apply);
   });
-  document.getElementById('btnLimpiarFiltrosSec')?.addEventListener('click', ()=>{ document.getElementById('btnLimpiarFiltros')?.click(); });
   apply();
 }
 
@@ -4217,3 +4221,5 @@ window.addEventListener('message', (event) => {
   }
 });
 
+// Cerrar bloque principal de inicialización (DOMContentLoaded)
+});
