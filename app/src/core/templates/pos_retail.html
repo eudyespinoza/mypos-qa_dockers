@@ -62,6 +62,9 @@
         <button id="btnToggleTheme" class="btn btn-outline-secondary" title="Cambiar tema (Claro/Oscuro)">
           <i class="bi bi-moon-stars"></i>
         </button>
+        <button id="btnOpenScanner" class="btn btn-outline-secondary" type="button" title="Escanear QR / Barras">
+          <i class="bi bi-qr-code-scan"></i>
+        </button>
         <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#modalAtajos" title="Atajos (F1)">
           <i class="bi bi-keyboard"></i>
         </button>
@@ -137,10 +140,6 @@
                 </select>
               </div>
               <div class="col-6 col-md-2">
-                <label class="form-label">C&oacute;digo de barras</label>
-                <input id="inputBarcode" type="text" class="form-control" placeholder="Escanear (Enter)">
-              </div>
-              <div class="col-6 col-md-2">
                 <label class="form-label">Categor&iacute;a</label>
                 <select id="selectCategoria" class="form-select">
                   <option value="">Todas</option>
@@ -187,7 +186,7 @@
         </div>
       </div>
 
-      <!-- CatÃ¡logo -->
+  <!-- Catálogo -->
       <div class="col-12">
         <div class="d-flex flex-column flex-md-row gap-2 gap-md-3 justify-content-between align-items-md-center mb-3">
           <div class="text-secondary small" id="selectedProductsHint" style="display:none;"></div>
@@ -425,7 +424,7 @@
         </div>
         <div class="modal-body">
           <div class="alert alert-info">
-            Total a cubrir: <strong id="simTotal">$ 0,00</strong> â€” Restante: <strong id="simRestante">$ 0,00</strong>
+            Total a cubrir: <strong id="simTotal">$ 0,00</strong> — Restante: <strong id="simRestante">$ 0,00</strong>
           </div>
 
           <div id="contenedorPagos" class="vstack gap-2">
@@ -438,7 +437,7 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button id="btnConfirmarPagos" class="btn btn-primary">Confirmar simulaciÃ³n</button>
+          <button id="btnConfirmarPagos" class="btn btn-primary">Confirmar simulación</button>
         </div>
       </div>
     </div>
@@ -462,7 +461,7 @@
             <li class="list-group-item">F9: Generar Presupuesto (Imprimir)</li>
             <li class="list-group-item">F10: Facturar</li>
             <li class="list-group-item">Ctrl + K: Foco en bÃºsqueda</li>
-            <li class="list-group-item">Enter en \&#39;C&oacute;digo de barras\&#39;: agrega al carrito si coincide</li>
+            <li class="list-group-item">Botón de QR en la barra: escanear y agregar al carrito</li>
           </ul>
         </div>
       </div>
@@ -495,13 +494,13 @@
   <div class="modal-dialog modal-xxl modal-dialog-centered">
       <div class="modal-content modal-product">
         <div class="modal-header">
-          <h5 class="modal-title"><i class="bi bi-box-seam me-2"></i> Stock por almacÃ©n â€” <span id="stockProdTitle"></span></h5>
+          <h5 class="modal-title"><i class="bi bi-box-seam me-2"></i> Stock por almacén — <span id="stockProdTitle"></span></h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body">
           <div class="table-responsive">
             <table class="table table-striped table-hover">
-              <thead><tr><th>AlmacÃ©n</th><th>Disponible Venta</th><th>Disponible Entrega</th><th>Comprometido</th></tr></thead>
+              <thead><tr><th>Almacén</th><th>Disponible Venta</th><th>Disponible Entrega</th><th>Comprometido</th></tr></thead>
               <tbody id="stockModalBody"></tbody>
               <tfoot>
                 <tr><th>Total</th><th id="totalVentaRetail">0,00</th><th id="totalEntregaRetail">0,00</th><th id="totalCompRetail">0,00</th></tr>
@@ -835,6 +834,9 @@
       document.currentScript.parentNode.insertBefore(s, document.currentScript.nextSibling);
     }
   </script>
+  <!-- QR/Barcode libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/quagga@0.12.1/dist/quagga.min.js"></script>
   <!-- jsPDF + AutoTable (para generar Presupuesto en PDF) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -856,6 +858,27 @@
   <script src="{% static 'js/pdf_pos.js' %}"></script>
   <!-- Leaflet JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <!-- Modal: Escáner QR / Barras -->
+  <div class="modal fade" id="scannerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content modal-product">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-qr-code-scan me-2"></i> Escanear QR / Código de barras</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <div class="ratio ratio-4x3 bg-body-secondary rounded overflow-hidden">
+            <video id="scannerVideo" class="w-100 h-100" autoplay muted playsinline></video>
+          </div>
+          <div class="mt-2 small text-secondary" id="scannerStatus">Preparando cámara…</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   {% if request.user.is_authenticated %}
   <!-- Modal WhatsApp (local al POS) -->

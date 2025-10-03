@@ -1,4 +1,4 @@
-﻿/* POS Retail Front â€” Bootstrap 5
+﻿/* POS Retail Front — Bootstrap 5
    Autor: ChatGPT (para Eudy)
    Persistencia simple en localStorage
 */
@@ -52,7 +52,7 @@ const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 
 const INVOICES_API_URL = 'https://invoice-qa.familiabercomat.com/v1/invoices';
 
-// NormalizaciÃ³n ligera (acentos/caso)
+// Normalización ligera (acentos/caso)
 function normalizeText(text = "") {
   try { return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase(); }
   catch { return String(text || "").trim().toLowerCase(); }
@@ -108,7 +108,7 @@ function load() {
   } catch { /* noop */ }
 }
 
-// ========================== InicializaciÃ³n ==========================
+// ========================== Inicialización ==========================
 document.addEventListener("DOMContentLoaded", async () => {
   load();
   if (!Array.isArray(state.selectedProductIds)) state.selectedProductIds = [];
@@ -141,12 +141,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     renderCatalogo();
   });
 
-  $("#inputBarcode").addEventListener("keydown", async (e) => {
-    if (e.key === "Enter") {
-      await buscarPorBarcodeAPI(e.target.value.trim());
-      e.target.value = "";
-    }
-  });
+  // Nota: se eliminó el filtro de código de barras en UI; usamos botón de escáner en la navbar
 
   // Stores desde backend (si existen)
   try {
@@ -219,6 +214,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById('btnRecoverOrder')?.addEventListener('click', openRecoverOrderModal);
   $("#btnFacturar")?.addEventListener("click", facturar);
 
+  // Botón navbar: abrir escáner
+  document.getElementById('btnOpenScanner')?.addEventListener('click', openScannerModalRetail);
+
   // Interceptor para detectar confirms problemáticos del cache (sin forzar respuesta)
   const originalConfirm = window.confirm;
   window.confirm = function(message) {
@@ -251,7 +249,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const results = document.getElementById('clientSearchResults');
         results.innerHTML = '';
         if (!query || query.length < 3) {
-          results.innerHTML = '<p class="text-muted">IngresÃ¡ al menos 3 caracteres y presionÃ¡ Enter.</p>';
+          results.innerHTML = '<p class="text-muted">Ingresá al menos 3 caracteres y presioná Enter.</p>';
           return;
         }
         try {
@@ -488,6 +486,136 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // Nota: Bootstrap maneja data-bs-toggle/modal por sí mismo. No forzar aquí.
 });
+
+// ========================== Escáner QR / Barras (portado de legacy) ==========================
+let __videoStreamRetail = null;
+
+function openScannerModalRetail() {
+  try {
+    const el = document.getElementById('scannerModal');
+    if (!el) return;
+    const md = window.bootstrap?.Modal?.getOrCreateInstance(el);
+    // Asegurar que detiene cámara al cerrar (Bootstrap y fallback)
+    el.addEventListener('hide.bs.modal', stopScannerRetail, { once: true });
+    el.addEventListener('hidden.bs.modal', stopScannerRetail, { once: true });
+    // Fallback: capturar click del botón cerrar
+    setTimeout(() => {
+      try { el.querySelector('[data-bs-dismiss="modal"]')?.addEventListener('click', stopScannerRetail, { once: true }); } catch (_) {}
+    }, 0);
+    if (md) md.show(); else { el.classList.add('show'); el.style.display='block'; }
+    startScannerRetail();
+  } catch (e) { console.error('openScannerModalRetail', e); }
+}
+
+function startScannerRetail() {
+  const video = document.getElementById('scannerVideo');
+  const status = document.getElementById('scannerStatus');
+  if (!video) return;
+  try { status && (status.textContent = 'Activando cámara…'); } catch(_){}
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+      .then(stream => {
+        __videoStreamRetail = stream;
+        try { video.srcObject = stream; video.play(); } catch(_){}
+        try { status && (status.textContent = 'Escaneando…'); } catch(_){}
+        scanCodeRetail(video);
+      })
+      .catch(err => {
+        console.error('No se pudo acceder a la cámara', err);
+        try { status && (status.textContent = 'No se pudo acceder a la cámara. Permití el acceso.'); } catch(_){}
+      });
+  } else {
+    try { status && (status.textContent = 'El dispositivo no soporta escaneo.'); } catch(_){}
+  }
+}
+
+function stopScannerRetail() {
+  try { if (__videoStreamRetail) { __videoStreamRetail.getTracks().forEach(t => t.stop()); __videoStreamRetail = null; } } catch(_){ }
+  try { const video = document.getElementById('scannerVideo'); if (video) video.srcObject = null; } catch(_){ }
+}
+
+function scanCodeRetail(video){
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  const tick = () => {
+    try {
+      if (video.readyState === video.HAVE_ENOUGH_DATA) {
+        canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const idata = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        // jsQR
+        try {
+          if (window.jsQR) {
+            const qr = window.jsQR(idata.data, idata.width, idata.height);
+            if (qr && qr.data) { return handleScanResultRetail(qr.data); }
+          }
+        } catch(_){}
+        // Quagga decode single frame
+        try {
+          if (window.Quagga && typeof window.Quagga.decodeSingle === 'function') {
+            window.Quagga.decodeSingle({
+              src: canvas.toDataURL('image/png'),
+              numOfWorkers: 0,
+              decoder: { readers: ['code_128_reader','ean_reader','ean_8_reader','upc_reader'] }
+            }, (res) => {
+              if (res && res.codeResult && res.codeResult.code) {
+                return handleScanResultRetail(res.codeResult.code);
+              } else {
+                requestAnimationFrame(tick);
+              }
+            });
+            return; // Quagga es async; no seguir en este tick
+          }
+        } catch(_){}
+      }
+    } catch(_){}
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+async function handleScanResultRetail(raw) {
+  try { stopScannerRetail(); } catch(_){ }
+  try { const el = document.getElementById('scannerModal'); if (el) window.bootstrap?.Modal?.getOrCreateInstance(el).hide(); } catch(_){ }
+  // Extraer posible SKU desde URL acabada en .html
+  let code = raw;
+  try {
+    const m = String(raw||'').match(/^(?:https?:\/\/[^\s]+\/)?([^\s?#]+)\.html(?:[?#].*)?$/i);
+    if (m && m[1]) code = m[1];
+  } catch(_){}
+  const store = state.filtros.store || '';
+  try {
+    const r = await fetch(`/api/productos/by_code?code=${encodeURIComponent(code)}&store=${encodeURIComponent(store)}`);
+    const data = await r.json();
+    if (!r.ok || !Array.isArray(data) || !data.length) {
+      try { toast('Producto no encontrado para: ' + code); } catch(_){ }
+      return;
+    }
+    const p = data[0];
+    // Normalizar producto para asegurar precio numérico correcto
+    const pn = normalizeProduct(p);
+    // Construir objeto compatible y abrir modal de cantidad
+    const toAdd = {
+      id: String(pn.id || code),
+      nombre: pn.nombre || code,
+      precio: Number(pn.precio || 0),
+      iva: Number(pn.iva || 21),
+      unidad: pn.unidad || 'Un',
+      multiplo: Number(pn.multiplo != null ? pn.multiplo : 1)
+    };
+    try { showQuantityModalRetail(toAdd); }
+    catch(_){
+      try {
+        const fakeBtn = { dataset: { id: toAdd.id, name: toAdd.nombre, precio: toAdd.precio, multiplo: toAdd.multiplo, unidad: toAdd.unidad, iva: toAdd.iva } };
+        prepareQuantityModalFromButton(fakeBtn, toAdd);
+        if (window.openModalById) window.openModalById('quantityModalRetail');
+      } catch(__){}
+    }
+  } catch (e) {
+    console.error('handleScanResultRetail error', e);
+    try { toast('Error al buscar producto escaneado'); } catch(_){ }
+  }
+}
 
 // ========================== Presupuestos (paridad legacy) ==========================
 let lastQuotationNumber = null;
@@ -1187,7 +1315,7 @@ document.addEventListener('DOMContentLoaded', function() {
   } catch(_) {}
 });
 
-// ========================== Render CatÃ¡logo ==========================
+// ========================== Render Catálogo ==========================
 function poblarCategorias() {
   const sel = $("#selectCategoria");
   if (!sel) return;
@@ -1199,7 +1327,7 @@ function poblarCategorias() {
     o.value = c; o.textContent = c;
     sel.appendChild(o);
   });
-  // Restablecer selecciÃ³n previa si existe
+  // Restablecer selección previa si existe
   if (current && cats.includes(current)) sel.value = current;
 }
 
@@ -1892,7 +2020,7 @@ async function openStockModal(productId, name){
     const resp = await fetch(`/api/stock/${productId}/${store}`);
     const data = await resp.json();
     const tbody = document.getElementById('stockModalBody');
-    document.getElementById('stockProdTitle').textContent = `${productId} â€” ${name}`;
+  document.getElementById('stockProdTitle').textContent = `${productId} — ${name}`;
     tbody.innerHTML = '';
     const rows = Array.isArray(data)? data: [];
     let sumVenta = 0, sumEntrega = 0, sumComp = 0;
@@ -2090,7 +2218,7 @@ async function buscarPorBarcodeAPI(code) {
     if (!resp.ok) throw new Error('Producto no encontrado');
     const arr = await resp.json();
     const it = normalizeProduct(arr[0]);
-    // inyectar si no estÃ¡ en catÃ¡logo para futuro render
+  // inyectar si no está en catálogo para futuro render
     if (!state.productos.find(p => p.id === it.id)) state.productos.unshift(it);
     addToCart(it.id, 1);
     saveCartRemote();
@@ -2098,7 +2226,7 @@ async function buscarPorBarcodeAPI(code) {
     if (offEl) bootstrap.Offcanvas.getOrCreateInstance(offEl).show();
   } catch (e) {
     console.warn(e);
-    toast("No se encontrÃ³ producto para ese cÃ³digo.");
+  toast("No se encontró producto para ese código.");
   }
 }
 
@@ -2519,11 +2647,11 @@ function confirmarSimulacionPagos() {
       } catch(_) { try { if (window.__modalHideFallback) window.__modalHideFallback(el); } catch(_) {} }
     }
   }
-  toast("SimulaciÃ³n de pagos guardada.");
+  toast("Simulación de pagos guardada.");
   try { save(); saveCartRemote(); } catch(_){}
 }
 
-// ========================== IntegraciÃ³n con APIs ==========================
+// ========================== Integración con APIs ==========================
 function parseMoneyString(s){
   if (typeof s === 'number') return s;
   const v = String(s||'').trim();
@@ -2537,7 +2665,7 @@ function showQuantityModalRetail(p){
   currentProductToAdd = {
     id: p.id,
     nombre: p.nombre,
-    precio: Number(p.precio||0),
+    precio: Number(isNaN(p.precio) ? parseMoneyString(p.precio) : p.precio) || 0,
     multiplo: Number(p.multiplo||1) || 1,
     unidad: p.unidad || 'Un',
     iva: p.iva || 21
@@ -2578,7 +2706,8 @@ function prepareQuantityModalFromButton(btn, p){
     const item = p || {};
     const id = item.id || data.id;
     const nombre = item.nombre || data.name || '';
-    const precio = Number((item.precio ?? data.precio) ?? 0) || 0;
+    const precioRaw = (item.precio ?? data.precio) ?? 0;
+    const precio = Number(isNaN(precioRaw) ? parseMoneyString(precioRaw) : precioRaw) || 0;
     const multiplo = Number((item.multiplo ?? data.multiplo) ?? 1) || 1;
     const unidad = item.unidad || data.unidad || 'Un';
     const iva = Number((item.iva ?? data.iva) ?? 21) || 21;
@@ -2752,7 +2881,7 @@ function saveCartRemote(){
   }, 400);
 }
 
-// ========================== Presupuesto / ImpresiÃ³n ==========================
+// ========================== Presupuesto / Impresión ==========================
 function imprimirPresupuesto(){ try{ if (typeof generatePdfOnly === 'function') { generatePdfOnly(); return; } else { toast('Generador de presupuesto no disponible'); } } catch(e){ console.error('imprimirPresupuesto error:', e); toast('Error inesperado al generar presupuesto'); } }
 
 // Previsualización estilada de factura (Bootstrap)
@@ -2819,7 +2948,7 @@ window.__showInvoicePreviewModal = function(ctx){
   });
 };
 
-// ========================== FacturaciÃ³n AFIP ==========================
+// ========================== Facturación AFIP ==========================
 async function facturar() {
   if (!state.carrito.items.length) {
     toast("El carrito está vacío.", "danger");
@@ -3453,7 +3582,7 @@ function buildFacturaPayload() {
       motivo: state.carrito.descMotivo
     },
     logistica: state.carrito.logistica,
-    pagos: state.carrito.pagos, // simulaciÃ³n (puede alimentar tu backend)
+  pagos: state.carrito.pagos, // simulación (puede alimentar tu backend)
     totales: calcularTotales(),
     metadata: {
       origen: "pos-web",
@@ -3523,7 +3652,7 @@ function toggleTheme() {
   save();
 }
 
-// ========================== Toast bÃ¡sico ==========================
+// ========================== Toast básico ==========================
 function toast(msg) {
   const div = document.createElement("div");
   div.className = "position-fixed top-0 end-0 p-3";
