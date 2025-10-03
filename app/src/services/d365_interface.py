@@ -7,13 +7,21 @@ import configparser
 from services.logging_utils import get_module_logger
 
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
-CONFIG_PATH = os.path.join(os.path.dirname(os.path.dirname(ROOT_DIR)), 'config.ini')
+# Prefer config.ini alongside src (app/src/config.ini), matching get_token.py
+CONFIG_PATH = os.path.join(os.path.dirname(ROOT_DIR), 'config.ini')
+if not os.path.exists(CONFIG_PATH):
+    # Fallback to one level higher (app/config.ini) for older layouts
+    alt = os.path.join(os.path.dirname(os.path.dirname(ROOT_DIR)), 'config.ini')
+    if os.path.exists(alt):
+        CONFIG_PATH = alt
 
 # Cargar la configuración
 config = configparser.ConfigParser()
 config.read(CONFIG_PATH)
-
 logger = get_module_logger(__name__)
+if not config.sections():
+    logger.error(f"No se pudo leer config.ini en {CONFIG_PATH}. Secciones: {config.sections()}")
+
 
 def load_d365_config():
     if 'd365' not in config:
@@ -183,7 +191,10 @@ async def crear_presupuesto_batch(datos_cabecera, lineas, access_token):
                 enviar_correo_fallo("crear_presupuesto_batch", error)
                 return sales_quotation_number, error
             logger.info(f"Presupuesto completo creado exitosamente: {sales_quotation_number}")
-            session['new_quotation'] = sales_quotation_number
+            try:
+                session['new_quotation'] = sales_quotation_number  # type: ignore[name-defined]
+            except Exception:
+                pass
             return sales_quotation_number, None
 
         except httpx.HTTPStatusError as e:
@@ -446,7 +457,10 @@ async def actualizar_presupuesto_d365(quotation_id, datos_cabecera, lineas_nueva
                 enviar_correo_fallo("actualizar_presupuesto_d365", error)
                 return quotation_id, error
             logger.info(f"Presupuesto {quotation_id} actualizado exitosamente: nuevas líneas creadas y cabecera actualizada")
-            session['updated_quotation'] = quotation_id
+            try:
+                session['updated_quotation'] = quotation_id  # type: ignore[name-defined]
+            except Exception:
+                pass
             return quotation_id, None
 
         except httpx.HTTPStatusError as e:

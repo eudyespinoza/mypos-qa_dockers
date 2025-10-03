@@ -286,3 +286,39 @@
 /* Stacking for nested modals (e.g., Dirección sobre Logística) */
 .modal.modal-front { z-index: 1065; }
 .modal-backdrop.backdrop-front { z-index: 1060; }
+
+/* Global spinner overlay (POS Retail scope) */
+.spinner-overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.35);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  z-index: 1055; /* below .modal-front (1065) but above page */
+}
+/* Catalog: list view and multi-selection */
+.catalog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.catalog-list-item {
+  border: none;
+  border-radius: 14px;
+  background: var(--bs-card-bg);
+  box-shadow: 0 12px 36px rgba(0,0,0,.18);
+}
+.catalog-list-item .form-check-input {
+  cursor: pointer;
+}
+.product-selected {
+  box-shadow: 0 0 0 3px rgba(223,2,9,.35), 0 18px 48px rgba(0,0,0,.28) !important;
+}
+.product-selected .form-check-input {
+  border-color: var(--brand-primary);
+  background-color: var(--brand-primary);
+}
+

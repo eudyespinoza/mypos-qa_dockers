@@ -45,6 +45,8 @@ services:
     user: "1000:1000"
     expose:
       - "8000"  # Traefik accederá por la red; no mapeamos al host para evitar hairpin
+    ports:
+      - "8000:8000"  # Exponer Django en host local
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.mypos-https.rule=Host(`mypos-qa.familiabercomat.com`)"

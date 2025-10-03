@@ -15,3 +15,7 @@ facturacion.md
 # Traefik certs (mantener estructura pero excluir contenido)
 traefik/certs/*
 !traefik/certs/.gitignore
+_current_budget_block.txt
+_generatePDF.txt
+_scripts_block2.js
+_scripts_block.js

@@ -87,7 +87,7 @@
         <div class="card shadow-lg border-0 mb-3">
           <div class="card-body pb-4">
             <!-- Toolbar compacta -->
-            <div class="d-flex gap-2 align-items-center mb-2">
+            <div class="d-flex gap-2 align-items-center mb-2 flex-wrap">
               <div class="flex-grow-1">
                 <div class="input-group input-group-sm search-floating">
                   <span class="input-group-text bg-transparent border-0"><i class="bi bi-search"></i></span>
@@ -109,6 +109,14 @@
                   <option value="precio_desc">Precio mayor primero</option>
                   <option value="alfabetico">Alfab&eacute;tico (A&ndash;Z)</option>
                 </select>
+              </div>
+              <div class="btn-group btn-group-sm ms-auto" role="group" id="catalogViewToggle">
+                <button type="button" class="btn btn-outline-secondary active" data-view-mode="cards" title="Ver como tarjetas">
+                  <i class="bi bi-grid"></i>
+                </button>
+                <button type="button" class="btn btn-outline-secondary" data-view-mode="list" title="Ver como lista">
+                  <i class="bi bi-list"></i>
+                </button>
               </div>
               <button class="btn btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target=".advancedFilters" aria-expanded="false" aria-controls="advancedFilters" title="M&aacute;s filtros">
                 <i class="bi bi-funnel"></i>
@@ -181,6 +189,12 @@
 
       <!-- CatÃ¡logo -->
       <div class="col-12">
+        <div class="d-flex flex-column flex-md-row gap-2 gap-md-3 justify-content-between align-items-md-center mb-3">
+          <div class="text-secondary small" id="selectedProductsHint" style="display:none;"></div>
+          <button type="button" class="btn btn-primary btn-sm d-none align-self-md-end" id="btnAddSelectedProducts">
+            <i class="bi bi-cart-plus"></i> Agregar seleccionados
+          </button>
+        </div>
         <div id="gridCatalogo" class="row row-cols-2 row-cols-sm-3 row-cols-lg-4 row-cols-xl-5 g-3">
           <!-- Tarjetas generadas por JS -->
         </div>
@@ -208,6 +222,7 @@
               <div id="lblClienteDoc" class="small text-secondary"></div>
               <div id="lblClienteContacto" class="small text-secondary"></div>
               <div id="lblClienteDireccion" class="small text-secondary"></div>
+              <div id="lblPresupuestoInfo" class="small text-info mt-1"></div>
             </div>
             <div class="d-flex gap-2">
               <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#clientSearchModal">
@@ -257,15 +272,33 @@
             <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#paymentSimulatorModal" onclick="try{openPaymentSimulator()}catch(e){}">
               <i class="bi bi-credit-card-2-front"></i> Simular pago (F8)
             </button>
-            <button id="btnPresupuesto" class="btn btn-outline-primary">
-              <i class="bi bi-file-earmark-text"></i> Presupuesto (F9)
+          </div>
+          <div class="d-flex gap-2 mt-2 flex-wrap align-items-stretch">
+            <button id="btnGenerateQuotation" class="btn btn-outline-primary">
+              <i class="bi bi-file-earmark-text"></i> Generar presupuesto
             </button>
-            <button id="btnFacturar" class="btn btn-primary">
+            <button id="btnGenerateLocalQuotation" class="btn btn-outline-secondary">
+              <i class="bi bi-printer"></i> Presupuesto local (PDF)
+            </button>
+            <button id="btnRecoverQuotation" class="btn btn-outline-secondary">
+              <i class="bi bi-search"></i> Recuperar presupuesto
+            </button>
+            <button id="btnRecoverOrder" class="btn btn-outline-secondary">
+              <i class="bi bi-box-arrow-in-down"></i> Recuperar pedido
+            </button>
+            <button id="btnFacturar" class="btn btn-primary ms-auto">
               <i class="bi bi-receipt"></i> Facturar (F10)
             </button>
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Global spinner overlay for async actions (used by PDF/quotations) -->
+  <div id="spinner" class="spinner-overlay" style="display: none;">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Cargando...</span>
     </div>
   </div>
 
@@ -565,6 +598,146 @@
         <div class="modal-footer">
           <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
           <button type="button" class="btn btn-primary" id="btnQtyAddRetail">Agregar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal cantidad m&uacute;ltiple -->
+  <div id="multiQuantityModalRetail" class="modal fade" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content modal-product">
+        <div class="modal-header">
+          <h6 class="modal-title"><i class="bi bi-cart-plus me-2"></i> Agregar productos seleccionados</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="multiQuantityEmpty" class="alert alert-info d-none" role="alert">
+            Seleccion&aacute; al menos dos productos para usar esta opci&oacute;n.
+          </div>
+          <div id="multiQuantityList" class="vstack gap-3"></div>
+        </div>
+        <div class="modal-footer">
+          <div id="multiQuantitySummary" class="me-auto text-secondary small"></div>
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="btnMultiQtyAddRetail">Agregar seleccionados</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modales de Presupuestos (paridad legacy) -->
+  <div id="quotationTypeModal" class="modal fade" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content modal-product">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-cloud-upload me-2"></i> Generar presupuesto</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p>Seleccione una opción para generar el presupuesto en D365:</p>
+          <div class="d-flex justify-content-around gap-2">
+            <button type="button" class="btn btn-outline-primary" onclick="createInD365WithType('Caja')">Enviar a Caja</button>
+            <button type="button" class="btn btn-outline-secondary" onclick="createInD365WithType('Ventas')">Guardar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="printConfirmationModal" class="modal fade" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content modal-product">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-check-circle me-2"></i> Presupuesto generado</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p id="printConfirmationMessage" class="mb-3"></p>
+          <p>¿Desea imprimirlo?</p>
+          <div class="d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-outline-secondary" onclick="closePrintModal(false)">No</button>
+            <button type="button" class="btn btn-outline-success" onclick="closePrintModal(true)">Sí</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="recoverQuotationModal" class="modal fade" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content modal-product">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-arrow-clockwise me-2"></i> Recuperar presupuesto</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3 d-flex gap-2">
+            <select id="quotationTypeSelect" class="form-select w-auto">
+              <option value="local">Local (P-)</option>
+              <option value="d365">D365 (VENT1-)</option>
+            </select>
+            <input type="text" id="quotationSearchInput" class="form-control" placeholder="Buscar por ID de presupuesto">
+            <button type="button" id="btnSearchQuotations" class="btn btn-outline-secondary"><i class="bi bi-search"></i></button>
+          </div>
+          <div id="quotationList" class="list-group" style="max-height: 320px; overflow-y: auto;"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade modal-front" id="fleteWarningModal" tabindex="-1" aria-labelledby="fleteWarningModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content modal-product">
+        <div class="modal-header">
+          <h5 class="modal-title" id="fleteWarningModalLabel">Advertencia</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">Se eliminará el flete del presupuesto. ¿Desea continuar?</div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="confirmFleteRemoval">Continuar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade modal-front" id="confirmedQuotationModal" tabindex="-1" aria-labelledby="confirmedQuotationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content modal-product">
+        <div class="modal-header bg-warning-subtle">
+          <h5 class="modal-title" id="confirmedQuotationModalLabel">Presupuesto confirmado</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p>El presupuesto <span id="confirmedQuotationId"></span> está confirmado y asociado al pedido <span id="confirmedOrderNumber"></span>. No puede ser editado.</p>
+          <p>¿Desea crear un nuevo presupuesto con las mismas líneas?</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" id="cancelNewQuotation" data-bs-dismiss="modal">No</button>
+          <button type="button" class="btn btn-primary" id="createNewQuotation">Sí</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="removeClientWarningModal" class="modal fade" tabindex="-1" aria-labelledby="removeClientWarningModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content modal-product">
+        <div class="modal-header bg-danger-subtle">
+          <h5 class="modal-title" id="removeClientWarningModalLabel">Advertencia</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p>Eliminar el cliente asociado al presupuesto D365 generará un nuevo presupuesto. ¿Desea continuar?</p>
+          <p>Presupuesto actual: <strong id="currentQuotationId">N/A</strong></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" id="cancelRemoveClient">Cancelar</button>
+          <button type="button" class="btn btn-danger" id="confirmRemoveClient">Eliminar Cliente</button>
         </div>
       </div>
     </div>

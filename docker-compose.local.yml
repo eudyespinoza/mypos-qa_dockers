@@ -1,0 +1,10 @@
+services:
+  web:
+    # Override only for local Windows: bind host C:\cache -> /srv/data/parquet
+    volumes:
+      - staticfiles:/app/staticfiles
+      - logs:/app/logs:rw
+      - servicesdb:/data/services_db
+      - cache:/data/cache
+      - sessions:/data/sessions
+      - "C:\\cache:/srv/data/parquet"

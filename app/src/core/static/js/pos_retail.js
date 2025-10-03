@@ -28,14 +28,19 @@ const state = {
     descMonto: 0,
     descMotivo: "",
     logistica: { tipo: "retiro", sucursal: "Central", fecha: "", direccion: "", costo: 0, obs: "" },
-    cliente: null, // Inicialmente sin cliente - se mostrará "Consumidor final" en la UI
-    pagos: []             // simulaciÃ³n multipago
+    cliente: null, // Inicialmente sin cliente - se mostrara "Consumidor final" en la UI
+    pagos: [],            // simulacion multipago
+    observaciones: "",
+    quotation_id: null,
+    type: "new",
   },
   filtros: { q: "", categoria: "", orden: "relevancia", coverage:"", minPrice:null, maxPrice:null, stockPos:true, stockZero:true, stockNeg:true, store:null },
   clientes: [],
   tema: "dark",
   currentPage: 1,
-  itemsPerPage: 20
+  itemsPerPage: 20,
+  viewMode: "cards",
+  selectedProductIds: []
 };
 
 // ========================== Utilidades ==========================
@@ -80,6 +85,7 @@ function save() {
       tema: state.tema,
       currentPage: state.currentPage,
       itemsPerPage: state.itemsPerPage,
+      viewMode: state.viewMode,
     };
     localStorage.setItem("pos.front.state", JSON.stringify(persist));
   } catch (e) {
@@ -97,6 +103,7 @@ function load() {
       if (parsed.tema) state.tema = parsed.tema;
       if (parsed.currentPage) state.currentPage = parsed.currentPage;
       if (parsed.itemsPerPage) state.itemsPerPage = parsed.itemsPerPage;
+      if (parsed.viewMode && (parsed.viewMode === 'cards' || parsed.viewMode === 'list')) state.viewMode = parsed.viewMode;
     }
   } catch { /* noop */ }
 }
@@ -104,6 +111,16 @@ function load() {
 // ========================== InicializaciÃ³n ==========================
 document.addEventListener("DOMContentLoaded", async () => {
   load();
+  if (!Array.isArray(state.selectedProductIds)) state.selectedProductIds = [];
+  state.selectedProductIds = state.selectedProductIds.map(id => String(id));
+  if (state.viewMode !== 'list' && state.viewMode !== 'cards') state.viewMode = 'cards';
+  updateViewToggleUI();
+  updateSelectedProductsUI();
+  document.querySelectorAll('#catalogViewToggle [data-view-mode]').forEach(btn => {
+    btn.addEventListener('click', () => setViewMode(btn.dataset.viewMode));
+  });
+  document.getElementById('btnAddSelectedProducts')?.addEventListener('click', openMultiQuantityModal);
+  document.getElementById('btnMultiQtyAddRetail')?.addEventListener('click', confirmMultiQuantityAdd);
   // Forzar 20 items por página
   try { state.itemsPerPage = 20; } catch(_){}
 
@@ -153,6 +170,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const selAlt = document.getElementById('sortOrder');
     if (selAlt) selAlt.value = (state.filtros.orden === 'nombre_asc' ? 'alfabetico' : state.filtros.orden) || 'relevancia';
   } catch(_){}
+  
   $("#selectOrden").addEventListener("change", (e) => {
     state.filtros.orden = e.target.value === 'alfabetico' ? 'nombre_asc' : e.target.value;
     const selAlt = document.getElementById('sortOrder'); if (selAlt) selAlt.value = (e.target.value === 'nombre_asc' ? 'alfabetico' : e.target.value);
@@ -195,7 +213,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("#btnAgregarPago")?.addEventListener("click", () => { agregarFilaPago(); saveCartRemote(); });
   $("#btnLimpiarPagos")?.addEventListener("click", () => { state.carrito.pagos = []; renderSimuladorPagos(); saveCartRemote(); });
   $("#btnConfirmarPagos")?.addEventListener("click", confirmarSimulacionPagos);
-  $("#btnPresupuesto")?.addEventListener("click", imprimirPresupuesto);
+  document.getElementById('btnGenerateQuotation')?.addEventListener('click', showQuotationTypeModal);
+  document.getElementById('btnGenerateLocalQuotation')?.addEventListener('click', () => { try { generatePdfOnly(); } catch (e) { console.error('generatePdfOnly error', e); notify('danger', 'Error al generar presupuesto local.'); } });
+  document.getElementById('btnRecoverQuotation')?.addEventListener('click', () => openRecoverQuotationModal('local'));
+  document.getElementById('btnRecoverOrder')?.addEventListener('click', openRecoverOrderModal);
   $("#btnFacturar")?.addEventListener("click", facturar);
 
   // Interceptor para detectar confirms problemáticos del cache (sin forzar respuesta)
@@ -467,6 +488,238 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // Nota: Bootstrap maneja data-bs-toggle/modal por sí mismo. No forzar aquí.
 });
+
+// ========================== Presupuestos (paridad legacy) ==========================
+let lastQuotationNumber = null;
+
+function showQuotationTypeModal() {
+  if (!Array.isArray(state?.carrito?.items) || !state.carrito.items.length) {
+    try { toast('El carrito está vacío.'); } catch(_) {}
+    return;
+  }
+  if (!state.carrito?.cliente || !state.carrito?.cliente?.numero_cliente) {
+    try { toast('Debe seleccionar un cliente antes de generar presupuesto D365.'); } catch(_) {}
+    return;
+  }
+  try {
+    const el = document.getElementById('quotationTypeModal');
+    if (!el) return;
+    if (window.bootstrap?.Modal) window.bootstrap.Modal.getOrCreateInstance(el).show(); else window.__modalShowFallback?.(el);
+  } catch(_){ }
+}
+
+async function createInD365WithType(tipo_presupuesto){
+  try {
+    const typeModal = document.getElementById('quotationTypeModal');
+    if (typeModal) { try { window.bootstrap?.Modal?.getOrCreateInstance(typeModal).hide(); } catch(_){ typeModal.classList.remove('show'); typeModal.style.display='none'; } }
+  } catch(_){ }
+
+  if (!Array.isArray(state?.carrito?.items) || !state.carrito.items.length) { try { toast('El carrito está vacío.'); } catch(_) {} return; }
+  if (!state.carrito?.cliente || !state.carrito?.cliente?.numero_cliente) { try { toast('Debe seleccionar un cliente antes de generar presupuesto D365.'); } catch(_) {} return; }
+
+  try { showSpinner?.(); } catch(_){ const s=document.getElementById('spinner'); if(s) s.style.display='flex'; }
+  try {
+    const storeId = document.getElementById('storeFilter')?.value || document.getElementById('storeFilterRetail')?.value || state?.filtros?.store || 'BA001GC';
+    const payload = {
+      cart: {
+        items: (state.carrito.items||[]).map(it => ({
+          productId: it.id,
+          productName: it.nombre,
+          quantity: Number(it.cantidad||1),
+          unidadMedida: it.unidad || 'un',
+          price: Number(it.precio||0),
+          precioLista: Number(it.precio||0)
+        })).filter(x => x.productId),
+        client: state.carrito.cliente || {},
+        observations: document.getElementById('cartObservationsRetail')?.value || state.carrito.observaciones || ''
+      },
+      store_id: storeId,
+      tipo_presupuesto
+    };
+
+    let response;
+    if (state.carrito.type === 'd365' && state.carrito.quotation_id) {
+      response = await fetch(`/api/update_quotation/${encodeURIComponent(state.carrito.quotation_id)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    } else {
+      response = await fetch('/api/create_quotation', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    }
+    const result = await response.json();
+    if (!response.ok) throw new Error(result?.error || 'Error al procesar el presupuesto');
+
+    lastQuotationNumber = result.quotation_number;
+    // Marcar carrito como D365 con quotation id
+    state.carrito.quotation_id = lastQuotationNumber;
+    state.carrito.type = 'd365';
+    save(); saveCartRemote?.(); renderCarrito();
+
+    try { const off = document.getElementById('offCarrito'); if (off && window.bootstrap?.Offcanvas) window.bootstrap.Offcanvas.getOrCreateInstance(off).hide(); } catch(_){ }
+    await showPrintConfirmationModal(lastQuotationNumber, tipo_presupuesto);
+  } catch (err){
+    console.error('createInD365WithType error', err);
+    try { toast('Error: ' + err.message); } catch(_){ }
+  } finally {
+    try { hideSpinner?.(); } catch(_){ const s=document.getElementById('spinner'); if(s) s.style.display='none'; }
+  }
+}
+
+function showPrintConfirmationModal(quotationNumber, tipo){
+  try {
+    const el = document.getElementById('printConfirmationModal'); if (!el) return;
+    const msg = document.getElementById('printConfirmationMessage'); if (msg) msg.textContent = `Se generó correctamente el presupuesto ${quotationNumber} (${tipo}).`;
+    if (window.bootstrap?.Modal) window.bootstrap.Modal.getOrCreateInstance(el).show(); else window.__modalShowFallback?.(el);
+  } catch(_){ }
+}
+
+function closePrintModal(print){
+  try { const el = document.getElementById('printConfirmationModal'); if (el) window.bootstrap?.Modal?.getOrCreateInstance(el).hide(); } catch(_){ }
+  const clearAndSync = () => {
+    try {
+      state.carrito.items = [];
+      state.carrito.descPorcentaje = 0; state.carrito.descMonto = 0; state.carrito.descMotivo = '';
+      state.carrito.quotation_id = null; state.carrito.type = 'new';
+      document.getElementById('cartObservationsRetail') && (document.getElementById('cartObservationsRetail').value = '');
+      state.carrito.observaciones = '';
+      renderCarrito(); save(); saveCartRemote?.();
+    } catch(_){ }
+  };
+  if (print) {
+    try {
+      if (typeof window.generatePDF === 'function') {
+        window.generatePDF().then(clearAndSync).catch((e)=>{ console.error('generatePDF error', e); clearAndSync(); });
+      } else { clearAndSync(); }
+    } catch(e){ console.error(e); clearAndSync(); }
+  } else { clearAndSync(); }
+}
+
+function openRecoverQuotationModal(defaultType){
+  try {
+    const el = document.getElementById('recoverQuotationModal'); if (!el) return;
+    if (defaultType) { const sel = document.getElementById('quotationTypeSelect'); if (sel) sel.value = defaultType; }
+    const input = document.getElementById('quotationSearchInput'); if (input) input.value = '';
+    const list = document.getElementById('quotationList'); if (list) list.innerHTML='';
+    if (window.bootstrap?.Modal) window.bootstrap.Modal.getOrCreateInstance(el).show(); else window.__modalShowFallback?.(el);
+  } catch(_){ }
+}
+
+document.getElementById('btnSearchQuotations')?.addEventListener('click', searchQuotations);
+document.getElementById('quotationSearchInput')?.addEventListener('keypress', (e)=>{ if (e.key==='Enter') searchQuotations(); });
+
+async function searchQuotations(){
+  let type = document.getElementById('quotationTypeSelect')?.value || 'local';
+  const qRaw = (document.getElementById('quotationSearchInput')?.value || '').trim();
+  const q = qRaw;
+  const list = document.getElementById('quotationList'); if (list) list.innerHTML = '';
+  if (!q) return;
+  try { showSpinner?.(); } catch(_){ const s=document.getElementById('spinner'); if(s) s.style.display='flex'; }
+  try {
+    // Auto detectar D365 si el usuario escribe VENT1-... o solo números largos
+    const qUpper = q.toUpperCase();
+    const looksD365 = qUpper.startsWith('VENT1-') || /^[0-9]{4,}$/.test(qUpper);
+    if (looksD365 && type !== 'd365') {
+      type = 'd365';
+      const sel = document.getElementById('quotationTypeSelect'); if (sel) sel.value = 'd365';
+    }
+
+    if (type === 'local' && !looksD365) {
+      const r = await fetch('/api/local_quotations');
+      const arr = r.ok ? await r.json() : [];
+      const filtered = (Array.isArray(arr)?arr:[]).filter(x => String(x.quotation_id||'').toLowerCase().includes(q.toLowerCase()));
+      if (!filtered.length) { list && (list.innerHTML = '<div class="list-group-item text-muted">Sin resultados</div>'); return; }
+      filtered.forEach(quotation => {
+        const a = document.createElement('a'); a.href = '#'; a.className = 'list-group-item list-group-item-action';
+        a.textContent = `${quotation.quotation_id} · ${quotation.client?.nombre || quotation.client?.nombre_cliente || 'Consumidor final'} · ${new Date(quotation.timestamp).toLocaleString('es-AR')}`;
+        a.addEventListener('click', (ev)=>{ ev.preventDefault(); loadQuotation(quotation.quotation_id, 'local'); });
+        list.appendChild(a);
+      });
+    } else {
+      // D365: buscar directamente en backend y cargar al carrito
+      const id = qUpper.startsWith('VENT1-') ? qUpper : `VENT1-${q}`.toUpperCase();
+      if (list) list.innerHTML = `<div class='list-group-item'>Buscando ${id}…</div>`;
+      await loadQuotation(id, 'd365');
+    }
+  } catch (err){ console.error('searchQuotations error', err); try { toast('Error buscando presupuestos'); } catch(_){} }
+  finally { try { hideSpinner?.(); } catch(_){ const s=document.getElementById('spinner'); if(s) s.style.display='none'; } }
+}
+
+async function loadQuotation(quotationId, type){
+  try { showSpinner?.(); } catch(_){ const s=document.getElementById('spinner'); if(s) s.style.display='flex'; }
+  try {
+    let data;
+    if (type === 'local') {
+      const r = await fetch(`/api/local_quotation/${encodeURIComponent(quotationId)}`);
+      data = await r.json(); if (!r.ok) throw new Error(data?.error || 'No se pudo cargar presupuesto local');
+    } else {
+      // D365: no enviar store; backend resolverá el contexto si lo necesita
+      const r = await fetch(`/api/d365_quotation/${encodeURIComponent(quotationId)}`);
+      data = await r.json(); if (!r.ok) throw new Error(data?.error || 'No se pudo cargar presupuesto D365');
+    }
+
+    // Si viene con flete o confirmado, mostrar advertencias
+    if (type === 'd365' && data?.has_flete) {
+      try {
+        const m = document.getElementById('fleteWarningModal');
+        const confirmBtn = document.getElementById('confirmFleteRemoval');
+        if (m && confirmBtn) {
+          const one = () => {
+            confirmBtn.removeEventListener('click', one);
+            try { window.bootstrap?.Modal?.getOrCreateInstance(m).hide(); } catch(_){ }
+            applyQuotationToCart(data, type, true);
+          };
+          confirmBtn.addEventListener('click', one);
+          window.bootstrap?.Modal?.getOrCreateInstance(m).show();
+          return;
+        }
+      } catch(_){ }
+    }
+    // Si confirmado y tiene pedido asociado
+    if (type === 'd365' && data?.header?.SalesQuotationStatus === 'Confirmed' && data?.header?.GeneratedSalesOrderNumber){
+      const cm = document.getElementById('confirmedQuotationModal');
+      if (cm) {
+        try { document.getElementById('confirmedQuotationId').textContent = quotationId; document.getElementById('confirmedOrderNumber').textContent = data.header.GeneratedSalesOrderNumber; } catch(_){ }
+        const createBtn = document.getElementById('createNewQuotation');
+        if (createBtn){
+          const onCreate = () => {
+            createBtn.removeEventListener('click', onCreate);
+            try { window.bootstrap?.Modal?.getOrCreateInstance(cm).hide(); } catch(_){ }
+            applyQuotationToCart(data, type, false); // cargar líneas igual
+          };
+          createBtn.addEventListener('click', onCreate);
+        }
+        window.bootstrap?.Modal?.getOrCreateInstance(cm).show();
+        return;
+      }
+    }
+    applyQuotationToCart(data, type, true);
+  } catch (err){ console.error('loadQuotation error', err); try { toast('Error al cargar presupuesto'); } catch(_){} }
+  finally { try { hideSpinner?.(); } catch(_){ const s=document.getElementById('spinner'); if(s) s.style.display='none'; } }
+}
+
+function applyQuotationToCart(data, type, closeModal){
+  try {
+    state.carrito.items = (Array.isArray(data?.items) ? data.items : []).map(it => ({
+      id: it.productId,
+      nombre: it.productName,
+      cantidad: Number(it.quantity||1),
+      unidad: it.unidadMedida || 'Un',
+      multiplo: Number(it.multiplo||1),
+      precio: Number(it.price||it.precio||0),
+      iva: 21
+    }));
+    state.carrito.cliente = data?.client || null;
+    state.carrito.quotation_id = data?.quotation_id || data?.id || null;
+    state.carrito.type = type === 'd365' ? 'd365' : 'local';
+    state.carrito.observaciones = data?.observations || '';
+    renderCarrito(); save(); saveCartRemote?.();
+    if (closeModal) {
+      const el = document.getElementById('recoverQuotationModal'); if (el) { try { window.bootstrap?.Modal?.getOrCreateInstance(el).hide(); } catch(_){ el.classList.remove('show'); el.style.display='none'; } }
+      try { const off = document.getElementById('offCarrito'); if (off && window.bootstrap?.Offcanvas) window.bootstrap.Offcanvas.getOrCreateInstance(off).show(); } catch(_){ }
+    }
+  } catch (e){ console.error('applyQuotationToCart', e); }
+}
+
+function openRecoverOrderModal(){
+  try { toast('Recuperación de pedidos: próximamente'); } catch(_) {}
+}
 
 // ========================== Simulador externo (V5) ==========================
 const SIM_V5_URL = window.SIMULATOR_V5_URL || '/maestros/simulador/';
@@ -771,94 +1024,22 @@ function openAddressGeoModal(prefill){
         }
       }
     } catch(_){ }
-    if (window.bootstrap?.Modal) window.bootstrap.Modal.getOrCreateInstance(el).show(); else { el.style.display='block'; el.classList.add('show'); }
-    // Init map on show
-    el.addEventListener('shown.bs.modal', () => {
-      // Elevar z-index para asegurar que el backdrop y modal queden por encima
-      try {
-        el.classList.add('modal-front');
-        const backs = document.querySelectorAll('.modal-backdrop');
-        const top = backs[backs.length - 1];
-        if (top) top.classList.add('backdrop-front');
-      } catch(_){}
-      initAddressMapOnce();
-    }, { once: true });
-    // Al cerrar, restaurar logística si corresponde y limpiar clases
-    el.addEventListener('hidden.bs.modal', () => {
-      try { el.classList.remove('modal-front'); } catch(_){}
-      try {
-        const backs = document.querySelectorAll('.modal-backdrop.backdrop-front');
-        backs.forEach(b => b.classList.remove('backdrop-front'));
-      } catch(_){ }
-      if (__reopenLogisticaAfterAddr) {
-        __reopenLogisticaAfterAddr = false;
-        try {
-          const logEl = document.getElementById('modalLogistica');
-          if (logEl && window.bootstrap?.Modal) window.bootstrap.Modal.getOrCreateInstance(logEl).show();
-        } catch(_){ }
-      }
-    }, { once: true });
-    // Intentar posicionar mapa según campos actuales
-    setTimeout(()=>{ try { updateMapFromForm(); } catch(_){} }, 300);
-  } catch(e){ console.warn('openAddressGeoModal error', e); }
+    // Mostrar modal de direcciones
+    try {
+      const md = window.bootstrap?.Modal?.getOrCreateInstance(el);
+      if (md) md.show(); else { el.style.display='block'; el.classList.add('show'); }
+    } catch(_){}
+    return;
+  } catch(_){ /* noop */ }
 }
-function initAddressMapOnce(){
-  try {
-    if (!__addrMap) {
-      __addrMap = L.map('addrMap');
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(__addrMap);
-      __addrMap.setView([-31.744, -60.517], 12);
-      __addrMarker = L.marker([-31.744, -60.517], { draggable: true }).addTo(__addrMap);
-      __addrMarker.on('dragend', () => {
-        const p = __addrMarker.getLatLng();
-        document.getElementById('addrLat').value = p.lat.toFixed(6);
-        document.getElementById('addrLng').value = p.lng.toFixed(6);
-        reverseGeocodeAddr(p.lat, p.lng);
-      });
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition((pos)=>{
-          const c = [pos.coords.latitude, pos.coords.longitude];
-          __addrMap.setView(c, 15); __addrMarker.setLatLng(c);
-          document.getElementById('addrLat').value = c[0].toFixed(6);
-          document.getElementById('addrLng').value = c[1].toFixed(6);
-        }, ()=>{}, { enableHighAccuracy:true, timeout:8000 });
-      }
-    } else { setTimeout(()=>{ __addrMap.invalidateSize(); }, 100); }
-  } catch(e){ console.warn('initAddressMapOnce error', e); }
-}
-function updateMapFromForm(){
-  try{
-    if (!__addrMap || !__addrMarker) return;
-    const lat = parseFloat(document.getElementById('addrLat').value||'');
-    const lng = parseFloat(document.getElementById('addrLng').value||'');
-    if (!isNaN(lat) && !isNaN(lng)){
-      __addrMap.setView([lat,lng], 16); __addrMarker.setLatLng([lat,lng]);
-      return;
-    }
-    geocodeFullAddressModal();
-  }catch(_){ }
-}
-async function fetchPostalData(cp){
-  try {
-    const resp = await fetch('/api/direcciones/codigo_postal', { method:'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ codigo_postal: cp }) });
-    if (!resp.ok) throw new Error('Error CP');
-    const data = await resp.json();
-    __addrCityData = Array.isArray(data) ? data : (data?.results || []);
-    const sel = document.getElementById('addrCitySelect');
-    sel.innerHTML = '<option value="">Seleccione</option>';
-    (__addrCityData || []).forEach(it => {
-      const city = it.AddressCity || it.city || it.localidad || it.nombre || '';
-      if (!city) return; const o = document.createElement('option'); o.value = city; o.textContent = city; sel.appendChild(o);
-    });
-  } catch(e){ console.warn('fetchPostalData', e); }
-}
+
 async function geocodeFullAddressModal(){
   const statusEl = document.getElementById('addrGeoStatus');
   try {
-    const cp = (document.getElementById('addrZip').value||'').trim();
-    const city = (document.getElementById('addrCitySelect').value||'').trim();
-    const street = (document.getElementById('addrStreet').value||'').trim();
-    const num = (document.getElementById('addrNumber').value||'').trim();
+    const street = (document.getElementById('addrStreet')?.value||'').trim();
+    const num = (document.getElementById('addrNumber')?.value||'').trim();
+    const city = (document.getElementById('addrCitySelect')?.value||'').trim();
+    const cp = (document.getElementById('addrZip')?.value||'').trim();
 
     // Construir candidatos relajados (de más específico a más general)
     const candidates = [];
@@ -883,11 +1064,12 @@ async function geocodeFullAddressModal(){
     const result = await geocodeTryCandidates(candidates);
     if (result) {
       const { lat, lng, bbox, label } = result;
-      if (bbox && Array.isArray(bbox) && bbox.length === 4) {
-        // Ajustar a bounding box si viene
-        try { __addrMap.fitBounds([[bbox[0], bbox[2]],[bbox[1], bbox[3]]]); } catch(_){}
-      }
-      __addrMarker.setLatLng([lat, lng]);
+      try {
+        if (__addrMap && bbox && Array.isArray(bbox) && bbox.length === 4) {
+          __addrMap.fitBounds([[bbox[0], bbox[2]],[bbox[1], bbox[3]]]);
+        }
+        if (__addrMarker) __addrMarker.setLatLng([lat, lng]);
+      } catch(_){}
       document.getElementById('addrLat').value = lat.toFixed(6);
       document.getElementById('addrLng').value = lng.toFixed(6);
       statusEl.textContent = `OK: ${label || 'coordenadas actualizadas'}`;
@@ -1044,77 +1226,441 @@ function poblarCoverageGroups(){
 
 function renderCatalogo() {
   const cont = $("#gridCatalogo");
+  if (!cont) return;
+
+  pruneSelectedProducts();
   cont.innerHTML = "";
 
-  // aplicar filtros
+  const isListView = state.viewMode === "list";
+  cont.className = isListView
+    ? "list-group catalog-list"
+    : "row row-cols-2 row-cols-sm-3 row-cols-lg-4 row-cols-xl-5 g-3";
+
   let productos = applyFiltersAndSort([...state.productos]);
   state.filtered = productos;
 
-  // paginaciÃ³n
   const total = productos.length;
   const pages = Math.max(1, Math.ceil(total / state.itemsPerPage));
   if (state.currentPage > pages) state.currentPage = pages;
-  const start = (state.currentPage - 1) * state.itemsPerPage;
-  const end = start + state.itemsPerPage;
-  const pageItems = productos.slice(start, end);
+  const startIdx = (state.currentPage - 1) * state.itemsPerPage;
+  const endIdx = startIdx + state.itemsPerPage;
+  const pageItems = productos.slice(startIdx, endIdx);
 
   if (!productos.length) {
-    cont.innerHTML = `<div class="col-12">
-      <div class="alert alert-warning">Sin resultados.</div>
-    </div>`;
+    cont.innerHTML = isListView
+      ? '<div class=\"list-group-item\"><div class=\"alert alert-warning\">Sin resultados.</div></div>'
+      : '<div class=\"col-12\"><div class=\"alert alert-warning\">Sin resultados.</div></div>';
+    updateSelectedProductsUI();
     renderPagination(0, 1);
     return;
   }
 
-  pageItems.forEach(p => {
-    const col = document.createElement("div");
-    col.className = "col";
-    col.innerHTML = `
-      <div class="card card-product border-0 h-100" data-product-id="${p.id}">
-        <div class="image-container ratio ratio-4x3 rounded-top">
-          <div class="image-skeleton shimmer"></div>
-          <img data-src="/static/img/placeholder.jpg" alt="${p.nombre}" class="card-img-top product-image lazyload" style="cursor:pointer;">
-        </div>
-        <div class="card-body">
-          <div class="text-center mb-1">
-            <span class="badge badge-soft category-badge">${p.categoria || ''}</span>
-          </div>
-          <h6 class="card-title mb-0">${p.nombre}</h6>
-          <div class="small text-secondary mt-1">SKU: ${p.sku} · Stock: ${p.stock}</div>
-          <div class="fw-bold fs-5 mt-2">${money(p.precio)}</div>
-          <div class="d-flex mt-2 gap-2">
-            <button class="btn btn-outline-secondary btn-sm btn-stock" data-id="${p.id}" data-name="${p.nombre}"><i class="bi bi-box-seam"></i> Stock</button>
-            <button class="btn btn-primary btn-sm flex-fill btn-add"
-                    data-id="${p.id}"
-                    data-name="${p.nombre}"
-                    data-precio="${Number(p.precio||0)}"
-                    data-unidad="${p.unidad || 'Un'}"
-                    data-multiplo="${Number(p.multiplo||1)}"
-                    data-iva="${Number(p.iva||21)}"
-                    data-bs-toggle="modal"
-                    data-bs-target="#quantityModalRetail">
-              <i class="bi bi-cart-plus"></i> Agregar
-            </button>
-          </div>
-        </div>
-      </div>
-    `;
-    cont.appendChild(col);
+  const selectedSet = getSelectedIdsSet();
 
-    const addBtn = col.querySelector(".btn-add");
-    addBtn.addEventListener("click", () => { try { prepareQuantityModalFromButton(addBtn, p); } catch(_){} try { if (window.openModalById) window.openModalById("quantityModalRetail"); } catch(__){} });
-    col.querySelector(".btn-stock").addEventListener("click", (ev) => { ev.stopPropagation(); openStockModal(p.id, p.nombre); });
-    col.querySelector(".product-image").addEventListener("click", () => openProductDetails(p));
-    col.querySelector(".card-product").addEventListener("click", (e) => { if (!e.target.closest('button')) openProductDetails(p); });
+  pageItems.forEach(p => {
+    if (isListView) {
+      cont.appendChild(buildProductListItem(p, selectedSet.has(String(p.id))));
+    } else {
+      cont.appendChild(buildProductCardItem(p, selectedSet.has(String(p.id))));
+    }
   });
 
-  // Cargar imÃ¡genes (lazy)
-  try { cargarImagenesCards(productos); } catch {}
-  save();
+  if (!isListView) {
+    try { cargarImagenesCards(pageItems); } catch {}
+  }
 
+  save();
   renderPagination(total, pages);
   try { renderActiveFiltersChips(); } catch(_) {}
+  syncSelectionCheckboxes();
+  updateSelectedProductsUI();
 }
+
+function getSelectedIdsSet() {
+  return new Set((state.selectedProductIds || []).map(id => String(id)));
+}
+
+function pruneSelectedProducts() {
+  const available = new Set((state.productos || []).map(p => String(p.id)));
+  const filtered = (state.selectedProductIds || []).map(String).filter(id => available.has(id));
+  if (filtered.length !== (state.selectedProductIds || []).length) {
+    state.selectedProductIds = filtered;
+  }
+}
+
+function updateSelectedProductsUI() {
+  const hint = document.getElementById('selectedProductsHint');
+  const btn = document.getElementById('btnAddSelectedProducts');
+  const count = (state.selectedProductIds || []).length;
+  if (hint) {
+    if (count > 0) {
+      hint.textContent = count === 1 ? '1 producto seleccionado' : `${count} productos seleccionados`;
+      hint.style.display = 'block';
+    } else {
+      hint.textContent = '';
+      hint.style.display = 'none';
+    }
+  }
+  if (btn) {
+    const show = count >= 2;
+    btn.classList.toggle('d-none', !show);
+    btn.disabled = !show;
+  }
+}
+
+function syncSelectionCheckboxes() {
+  const selected = getSelectedIdsSet();
+  document.querySelectorAll('.product-select').forEach(input => {
+    const id = input.dataset.id || input.value;
+    const marked = selected.has(String(id));
+    input.checked = marked;
+    const card = input.closest('.card');
+    if (card) card.classList.toggle('product-selected', marked);
+    const row = input.closest('.list-group-item');
+    if (row) row.classList.toggle('product-selected', marked);
+  });
+}
+
+function toggleProductSelection(id, checked) {
+  const current = getSelectedIdsSet();
+  const key = String(id);
+  if (checked) current.add(key); else current.delete(key);
+  state.selectedProductIds = Array.from(current);
+  updateSelectedProductsUI();
+  syncSelectionCheckboxes();
+}
+
+function clearSelectedProducts() {
+  state.selectedProductIds = [];
+  updateSelectedProductsUI();
+  syncSelectionCheckboxes();
+}
+
+function setViewMode(mode) {
+  const next = mode === 'list' ? 'list' : 'cards';
+  if (state.viewMode === next) return;
+  state.viewMode = next;
+  updateViewToggleUI();
+  save();
+  renderCatalogo();
+}
+
+function updateViewToggleUI() {
+  const toggle = document.getElementById('catalogViewToggle');
+  if (!toggle) return;
+  toggle.querySelectorAll('[data-view-mode]').forEach(btn => {
+    const mode = btn.dataset.viewMode;
+    const active = mode === state.viewMode;
+    btn.classList.toggle('active', active);
+    btn.classList.toggle('btn-secondary', active);
+    btn.classList.toggle('btn-outline-secondary', !active);
+  });
+}
+
+function buildProductCardItem(p, isSelected) {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'col';
+  wrapper.innerHTML = `
+    <div class="card card-product border-0 h-100 position-relative" data-product-id="${p.id}">
+      <div class="form-check position-absolute top-0 start-0 m-2">
+        <input class="form-check-input product-select" type="checkbox" data-id="${p.id}">
+      </div>
+      <div class="image-container ratio ratio-4x3 rounded-top">
+        <div class="image-skeleton shimmer"></div>
+        <img data-src="/static/img/placeholder.jpg" alt="${p.nombre}" class="card-img-top product-image lazyload" style="cursor:pointer;">
+      </div>
+      <div class="card-body">
+        <div class="text-center mb-1">
+          <span class="badge badge-soft category-badge">${p.categoria || ''}</span>
+        </div>
+        <h6 class="card-title mb-0">${p.nombre}</h6>
+        <div class="small text-secondary mt-1">SKU: ${p.sku || '-'} - Stock: ${numAR(p.stock)}</div>
+        <div class="fw-bold fs-5 mt-2">${money(p.precio)}</div>
+        <div class="d-flex mt-2 gap-2">
+          <button class="btn btn-outline-secondary btn-sm btn-stock" data-id="${p.id}" data-name="${p.nombre}"><i class="bi bi-box-seam"></i> Stock</button>
+          <button class="btn btn-primary btn-sm flex-fill btn-add"
+                  data-id="${p.id}"
+                  data-name="${p.nombre}"
+                  data-precio="${Number(p.precio || 0)}"
+                  data-unidad="${p.unidad || 'Un'}"
+                  data-multiplo="${Number(p.multiplo || 1)}"
+                  data-iva="${Number(p.iva || 21)}"
+                  data-bs-toggle="modal"
+                  data-bs-target="#quantityModalRetail">
+            <i class="bi bi-cart-plus"></i> Agregar
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+  const card = wrapper.querySelector('.card-product');
+  if (isSelected) card.classList.add('product-selected');
+  const checkbox = wrapper.querySelector('.product-select');
+  checkbox.checked = !!isSelected;
+  checkbox.addEventListener('click', (e) => e.stopPropagation());
+  checkbox.addEventListener('change', (e) => {
+    toggleProductSelection(p.id, e.target.checked);
+  });
+  const addBtn = wrapper.querySelector('.btn-add');
+  addBtn.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    try { prepareQuantityModalFromButton(addBtn, p); } catch(_) {}
+    try { if (window.openModalById) window.openModalById('quantityModalRetail'); } catch(_) {}
+  });
+  const stockBtn = wrapper.querySelector('.btn-stock');
+  stockBtn.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    openStockModal(p.id, p.nombre);
+  });
+  const img = wrapper.querySelector('.product-image');
+  if (img) img.addEventListener('click', () => openProductDetails(p));
+  card.addEventListener('click', (e) => {
+    if (e.target.closest('button') || e.target.closest('.form-check')) return;
+    openProductDetails(p);
+  });
+  return wrapper;
+}
+
+function buildProductListItem(p, isSelected) {
+  const item = document.createElement('div');
+  item.className = 'list-group-item catalog-list-item';
+  item.dataset.productId = String(p.id);
+  item.innerHTML = `
+    <div class="d-flex flex-column flex-lg-row gap-3 align-items-lg-center">
+      <div class="d-flex align-items-start gap-3 flex-grow-1">
+        <div class="pt-1">
+          <div class="form-check m-0">
+            <input class="form-check-input product-select" type="checkbox" data-id="${p.id}">
+          </div>
+        </div>
+        <div>
+          <div class="fw-semibold">${p.nombre}</div>
+          <div class="small text-secondary mt-1">SKU: ${p.sku || '-'} - Stock: ${numAR(p.stock)}</div>
+          <div class="small text-secondary">Categoria: ${p.categoria || 'Sin categoria'}</div>
+          <div class="small text-secondary">Unidad: ${p.unidad || 'Un'} - Minimo: ${Number(p.multiplo || 1)}</div>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2 ms-lg-auto">
+        <span class="fw-bold fs-5">${money(p.precio)}</span>
+        <button class="btn btn-outline-secondary btn-sm btn-stock" data-id="${p.id}" data-name="${p.nombre}"><i class="bi bi-box-seam"></i> Stock</button>
+        <button class="btn btn-primary btn-sm btn-add"
+                data-id="${p.id}"
+                data-name="${p.nombre}"
+                data-precio="${Number(p.precio || 0)}"
+                data-unidad="${p.unidad || 'Un'}"
+                data-multiplo="${Number(p.multiplo || 1)}"
+                data-iva="${Number(p.iva || 21)}"
+                data-bs-toggle="modal"
+                data-bs-target="#quantityModalRetail">
+          <i class="bi bi-cart-plus"></i> Agregar
+        </button>
+      </div>
+    </div>
+  `;
+  if (isSelected) item.classList.add('product-selected');
+  const checkbox = item.querySelector('.product-select');
+  checkbox.checked = !!isSelected;
+  checkbox.addEventListener('click', (e) => e.stopPropagation());
+  checkbox.addEventListener('change', (e) => {
+    toggleProductSelection(p.id, e.target.checked);
+  });
+  const addBtn = item.querySelector('.btn-add');
+  addBtn.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    try { prepareQuantityModalFromButton(addBtn, p); } catch(_) {}
+    try { if (window.openModalById) window.openModalById('quantityModalRetail'); } catch(_) {}
+  });
+  const stockBtn = item.querySelector('.btn-stock');
+  stockBtn.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    openStockModal(p.id, p.nombre);
+  });
+  item.addEventListener('click', (ev) => {
+    if (ev.target.closest('button') || ev.target.closest('.form-check')) return;
+    openProductDetails(p);
+  });
+  return item;
+}
+function getProductById(id) {
+  const key = String(id);
+  return (state.productos || []).find(p => String(p.id) === key);
+}
+
+function openMultiQuantityModal() {
+  pruneSelectedProducts();
+  const listEl = document.getElementById('multiQuantityList');
+  const emptyEl = document.getElementById('multiQuantityEmpty');
+  const modalEl = document.getElementById('multiQuantityModalRetail');
+  if (!listEl || !modalEl) return;
+  listEl.innerHTML = '';
+  const ids = Array.from(getSelectedIdsSet());
+  if (ids.length < 2) {
+    updateSelectedProductsUI();
+    return;
+  }
+  const products = ids.map(id => getProductById(id)).filter(Boolean);
+  if (!products.length) {
+    if (emptyEl) emptyEl.classList.remove('d-none');
+    document.getElementById('btnMultiQtyAddRetail')?.setAttribute('disabled', 'disabled');
+  } else {
+    emptyEl?.classList.add('d-none');
+    products.forEach(p => listEl.appendChild(buildMultiQuantityRow(p)));
+    document.getElementById('btnMultiQtyAddRetail')?.removeAttribute('disabled');
+  }
+  updateMultiQuantitySummary();
+  try {
+    if (window.bootstrap && window.bootstrap.Modal) {
+      window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    } else if (window.openModalById) {
+      window.openModalById('multiQuantityModalRetail');
+    } else {
+      modalEl.classList.add('show');
+      modalEl.style.display = 'block';
+    }
+  } catch (_) {
+    modalEl.classList.add('show');
+    modalEl.style.display = 'block';
+  }
+}
+
+function buildMultiQuantityRow(product) {
+  const row = document.createElement('div');
+  row.className = 'card border-0 shadow-sm';
+  row.dataset.productId = String(product.id);
+  row.dataset.multiplo = Number(product.multiplo || 1);
+  row.dataset.unidad = product.unidad || 'Un';
+  row.dataset.precio = Number(product.precio || 0);
+  row.dataset.nombre = product.nombre || '';
+  row.dataset.iva = Number(product.iva || 21);
+  row.innerHTML = `
+    <div class="card-body">
+      <div class="d-flex flex-column flex-lg-row gap-3 align-items-lg-center">
+        <div class="flex-grow-1">
+          <div class="fw-semibold">${product.nombre}</div>
+          <div class="small text-secondary mt-1">SKU: ${product.sku || '-'} - Unidad: ${product.unidad || 'Un'} - Minimo: ${Number(product.multiplo || 1)}</div>
+          <div class="small text-secondary">Precio unitario: ${money(product.precio)}</div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <div class="input-group input-group-sm multi-qty-group">
+            <button class="btn btn-outline-secondary multi-dec" type="button"><i class="bi bi-dash"></i></button>
+            <input type="number" class="form-control text-center multi-qty-input" min="${Number(product.multiplo || 1)}" step="${Number(product.multiplo || 1).toFixed(2)}">
+            <span class="input-group-text">${product.unidad || 'Un'}</span>
+            <button class="btn btn-outline-secondary multi-inc" type="button"><i class="bi bi-plus"></i></button>
+          </div>
+        </div>
+        <div class="text-end">
+          <div class="fw-semibold multi-total">${money(product.precio || 0)}</div>
+          <div class="small text-secondary multi-cajas"></div>
+        </div>
+      </div>
+    </div>
+  `;
+  const applyChange = (value) => {
+    setMultiRowQuantity(row, value);
+    updateMultiQuantitySummary();
+  };
+  setMultiRowQuantity(row, Number(product.multiplo || 1));
+  const decBtn = row.querySelector('.multi-dec');
+  const incBtn = row.querySelector('.multi-inc');
+  const input = row.querySelector('.multi-qty-input');
+  if (decBtn) decBtn.addEventListener('click', (ev) => {
+    ev.preventDefault();
+    const step = Number(row.dataset.multiplo) || 1;
+    const current = Number(row.dataset.cantidad) || step;
+    applyChange(Math.max(step, current - step));
+  });
+  if (incBtn) incBtn.addEventListener('click', (ev) => {
+    ev.preventDefault();
+    const step = Number(row.dataset.multiplo) || 1;
+    const current = Number(row.dataset.cantidad) || step;
+    applyChange(current + step);
+  });
+  if (input) {
+    const onBlur = () => applyChange(Number(input.value));
+    input.addEventListener('change', onBlur);
+    input.addEventListener('blur', onBlur);
+  }
+  return row;
+}
+
+function setMultiRowQuantity(row, qty) {
+  const multiplo = Number(row.dataset.multiplo) || 1;
+  const unidad = row.dataset.unidad || 'Un';
+  const precio = Number(row.dataset.precio) || 0;
+  let value = validarCantidadRetail(multiplo, qty);
+  if (!isFinite(value) || value <= 0) value = multiplo;
+  if (value < multiplo) value = multiplo;
+  row.dataset.cantidad = String(value);
+  const input = row.querySelector('.multi-qty-input');
+  if (input) {
+    input.value = isUnidadM2(unidad) ? Number(value).toFixed(2) : value;
+    input.min = multiplo;
+    input.step = Number(multiplo).toFixed(2);
+  }
+  const totalEl = row.querySelector('.multi-total');
+  if (totalEl) totalEl.textContent = money(precio * value);
+  const cajasEl = row.querySelector('.multi-cajas');
+  if (cajasEl) cajasEl.textContent = calcCajasRetail(value, multiplo, unidad) || '';
+}
+
+function updateMultiQuantitySummary() {
+  const rows = Array.from(document.querySelectorAll('#multiQuantityList .card'));
+  let totalAmount = 0;
+  let withQuantity = 0;
+  rows.forEach(row => {
+    const qty = Number(row.dataset.cantidad) || 0;
+    const price = Number(row.dataset.precio) || 0;
+    if (qty > 0) withQuantity += 1;
+    totalAmount += price * qty;
+  });
+  const summary = document.getElementById('multiQuantitySummary');
+  if (summary) {
+    summary.textContent = withQuantity ? `${withQuantity} ${withQuantity === 1 ? 'producto' : 'productos'} | Total estimado: ${money(totalAmount)}` : '';
+  }
+  const btn = document.getElementById('btnMultiQtyAddRetail');
+  if (btn) btn.disabled = !withQuantity;
+}
+
+function confirmMultiQuantityAdd() {
+  const rows = Array.from(document.querySelectorAll('#multiQuantityList .card'));
+  if (!rows.length) return;
+  rows.forEach(row => {
+    const qty = Number(row.dataset.cantidad) || 0;
+    if (qty <= 0) return;
+    const product = getProductById(row.dataset.productId);
+    if (!product) return;
+    const payload = {
+      id: product.id,
+      nombre: product.nombre,
+      precio: Number(product.precio || row.dataset.precio || 0),
+      iva: Number(product.iva || row.dataset.iva || 21),
+      unidad: product.unidad || row.dataset.unidad || 'Un',
+      multiplo: Number(product.multiplo || row.dataset.multiplo || 1)
+    };
+    addOrUpdateCartItem(payload, qty);
+  });
+  renderCarrito();
+  save();
+  saveCartRemote();
+  clearSelectedProducts();
+  const modalEl = document.getElementById('multiQuantityModalRetail');
+  if (modalEl) {
+    try {
+      if (window.bootstrap && window.bootstrap.Modal) {
+        window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+      } else {
+        modalEl.classList.remove('show');
+        modalEl.style.display = 'none';
+      }
+    } catch (_) {
+      modalEl.classList.remove('show');
+      modalEl.style.display = 'none';
+    }
+  }
+  const listEl = document.getElementById('multiQuantityList');
+  if (listEl) listEl.innerHTML = '';
+}
+
 
 function applyFiltersAndSort(arr){
   let productos = arr;
@@ -1355,7 +1901,8 @@ async function openStockModal(productId, name){
       const entrega = Number(r.disponible_entrega ?? r.disponible_ent ?? 0) || 0;
       const comp = Number(r.comprometido ?? r.reservado ?? 0) || 0;
       sumVenta += venta; sumEntrega += entrega; sumComp += comp;
-      const nombreAlmacen = r.almacen || r.almacen_nombre || r.warehouse || r.Warehouse || r.store || '-';
+      // Mostrar el identificador de almacén de D365
+      const nombreAlmacen = r.almacen_365 || r.almacen || r.almacen_nombre || r.warehouse || r.Warehouse || r.store || '-';
       const tr = document.createElement('tr');
       tr.innerHTML = `<td>${nombreAlmacen}</td><td>${numAR(venta)}</td><td>${numAR(entrega)}</td><td>${numAR(comp)}</td>`;
       tbody.appendChild(tr);
@@ -1675,7 +2222,15 @@ function renderCarrito() {
       console.log('🧹 Datos del cliente limpiados de la UI');
     }
   } catch(_){}
-
+  const presupuestoInfoEl = document.getElementById('lblPresupuestoInfo');
+  if (presupuestoInfoEl) {
+    if (state.carrito.quotation_id) {
+      const labelType = state.carrito.type === 'd365' ? 'D365' : 'Local';
+      presupuestoInfoEl.textContent = 'Presupuesto: ' + state.carrito.quotation_id + ' (' + (state.carrito.type === 'd365' ? 'D365' : 'Local') + ')';
+    } else {
+      presupuestoInfoEl.textContent = 'Nuevo presupuesto';
+    }
+  }
   // totales
   const t = calcularTotales();
   $("#totSubtotal").textContent = money(t.subtotal);
@@ -2068,15 +2623,39 @@ function updateTotalRetail(){
   document.getElementById('quantityModalTotalRetail').textContent = money(total);
 }
 
+function addOrUpdateCartItem(product, qty) {
+  if (!product || product.id == null) return;
+  const amount = Number(qty) || 0;
+  if (amount <= 0) return;
+  const idKey = String(product.id);
+  const items = state.carrito.items || (state.carrito.items = []);
+  const existing = items.find(it => String(it.id) === idKey);
+  if (existing) {
+    existing.cantidad = (existing.cantidad || 0) + amount;
+    existing.precio = Number(product.precio || existing.precio || 0);
+    existing.iva = Number(product.iva || existing.iva || 21);
+    existing.unidad = product.unidad || existing.unidad || 'Un';
+    existing.multiplo = Number(product.multiplo || existing.multiplo || 1);
+    if (product.nombre) existing.nombre = product.nombre;
+  } else {
+    items.push({
+      id: product.id,
+      nombre: product.nombre,
+      precio: Number(product.precio || 0),
+      iva: Number(product.iva || 21),
+      cantidad: amount,
+      unidad: product.unidad || 'Un',
+      multiplo: Number(product.multiplo || 1)
+    });
+  }
+}
+
+
 function addToCartConfirmedRetail(){
   if (!currentProductToAdd) return;
   const raw = Number(document.getElementById('quantityInputRetail').value)||currentProductToAdd.multiplo;
   const qty = validarCantidadRetail(currentProductToAdd.multiplo, raw);
-  const existing = state.carrito.items.find(x => x.id === currentProductToAdd.id);
-  if (existing){ existing.cantidad = (existing.cantidad||0) + qty; existing.precio = currentProductToAdd.precio; existing.iva = currentProductToAdd.iva; existing.unidad = currentProductToAdd.unidad; }
-  else {
-    state.carrito.items.push({ id: currentProductToAdd.id, nombre: currentProductToAdd.nombre, precio: currentProductToAdd.precio, iva: currentProductToAdd.iva, cantidad: qty, unidad: currentProductToAdd.unidad, multiplo: currentProductToAdd.multiplo });
-  }
+  addOrUpdateCartItem(currentProductToAdd, qty);
   renderCarrito();
   save();
   saveCartRemote();
@@ -2087,6 +2666,7 @@ function addToCartConfirmedRetail(){
 // Observaciones en carrito
 document.getElementById('cartObservationsRetail')?.addEventListener('input', (e)=>{
   state.carrito.observaciones = e.target.value;
+  save();
   saveCartRemote();
 });
 

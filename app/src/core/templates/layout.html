@@ -56,9 +56,16 @@
           <a href="{% url 'core:payments_config' %}" class="nav-link">Pagos</a>
         {% endif %}
         {% if request.user.is_authenticated %}
+          <span class="badge bg-secondary-subtle text-body-emphasis border rounded-pill px-3 py-2 d-inline-flex align-items-center gap-2">
+            <i class="bi bi-shop"></i>
+            <span id="navbarStoreRetail">{{ request.session.last_store|default:'' }}</span>
+          </span>
           <span class="navbar-text session-info">Hola, {{ request.session.usuario }}</span>
           <button id="themeToggleBtn" class="btn btn-outline-secondary btn-sm rounded-pill" title="Cambiar tema">
             <i class="bi bi-moon-stars"></i>
+          </button>
+          <button class="btn btn-outline-secondary btn-sm rounded-pill" type="button" data-bs-toggle="modal" data-bs-target="#scannerModal" title="Escanear (QR)">
+            <i class="bi bi-qr-code-scan"></i>
           </button>
           <button id="navbarCartBtn" class="btn btn-outline-secondary btn-sm rounded-pill" title="Abrir Carrito">
             <i class="bi bi-cart3"></i>
