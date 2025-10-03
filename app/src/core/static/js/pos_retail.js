@@ -1525,7 +1525,10 @@ function buildProductCardItem(p, isSelected) {
   if (isSelected) card.classList.add('product-selected');
   const checkbox = wrapper.querySelector('.product-select');
   checkbox.checked = !!isSelected;
-  checkbox.addEventListener('click', (e) => e.stopPropagation());
+  // Evitar que el click en el checkbox burbujee al card (que abriría el modal)
+  ['click','mousedown','mouseup'].forEach(evt => {
+    checkbox.addEventListener(evt, (e) => { e.stopPropagation(); });
+  });
   checkbox.addEventListener('change', (e) => {
     toggleProductSelection(p.id, e.target.checked);
   });
@@ -1541,9 +1544,17 @@ function buildProductCardItem(p, isSelected) {
     openStockModal(p.id, p.nombre);
   });
   const img = wrapper.querySelector('.product-image');
-  if (img) img.addEventListener('click', () => openProductDetails(p));
-  card.addEventListener('click', (e) => {
-    if (e.target.closest('button') || e.target.closest('.form-check')) return;
+  if (img) img.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    try { showImageModal(p.id); } catch(_) { /* fallback: detalles */ openProductDetails(p); }
+  });
+  // Permitir seleccionar texto sin abrir detalles; abrir detalles solo si no hubo selección ni clic en controles
+  card.addEventListener('mousedown', function(){ this.dataset.isSelecting = 'false'; });
+  card.addEventListener('mousemove', function(){ this.dataset.isSelecting = 'true'; });
+  card.addEventListener('mouseup', (e) => {
+    if (e.target.closest('button') || e.target.closest('.form-check') || e.target.closest('.product-image')) return;
+    const hasSelection = (window.getSelection && window.getSelection().toString().length > 0);
+    if (hasSelection || card.dataset.isSelecting === 'true') return;
     openProductDetails(p);
   });
   return wrapper;
@@ -1588,7 +1599,9 @@ function buildProductListItem(p, isSelected) {
   if (isSelected) item.classList.add('product-selected');
   const checkbox = item.querySelector('.product-select');
   checkbox.checked = !!isSelected;
-  checkbox.addEventListener('click', (e) => e.stopPropagation());
+  ['click','mousedown','mouseup'].forEach(evt => {
+    checkbox.addEventListener(evt, (e) => { e.stopPropagation(); });
+  });
   checkbox.addEventListener('change', (e) => {
     toggleProductSelection(p.id, e.target.checked);
   });
@@ -1603,8 +1616,12 @@ function buildProductListItem(p, isSelected) {
     ev.stopPropagation();
     openStockModal(p.id, p.nombre);
   });
-  item.addEventListener('click', (ev) => {
+  item.addEventListener('mousedown', function(){ this.dataset.isSelecting = 'false'; });
+  item.addEventListener('mousemove', function(){ this.dataset.isSelecting = 'true'; });
+  item.addEventListener('mouseup', (ev) => {
     if (ev.target.closest('button') || ev.target.closest('.form-check')) return;
+    const hasSelection = (window.getSelection && window.getSelection().toString().length > 0);
+    if (hasSelection || item.dataset.isSelecting === 'true') return;
     openProductDetails(p);
   });
   return item;
@@ -1920,17 +1937,8 @@ function showImageModal(productId){
     img.src = modalImages[0];
     const imgModalEl = document.getElementById('imageModal');
     if (imgModalEl) {
-      // Si el modal de detalles está abierto, ocultarlo mientras se muestra el de imagen
-      const detailsEl = document.getElementById('productDetailsModal');
-      let detailsModal = null;
-      try { if (detailsEl && window.bootstrap?.Modal) { detailsModal = bootstrap.Modal.getOrCreateInstance(detailsEl); detailsModal.hide(); } } catch(_){ }
+      // Mostrar modal de imagen sin afectar al modal de detalles (no reabrir al cerrar)
       const modal = bootstrap.Modal.getOrCreateInstance(imgModalEl);
-      try {
-        imgModalEl.addEventListener('hidden.bs.modal', function onHidden(){
-          imgModalEl.removeEventListener('hidden.bs.modal', onHidden);
-          try { detailsModal?.show(); } catch(_){}
-        });
-      } catch(_){ }
       modal.show();
     }
   });

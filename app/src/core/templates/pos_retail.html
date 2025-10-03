@@ -472,17 +472,20 @@
   <iframe id="printFrame" class="d-none"></iframe>
 
   <!-- Modal de imagen producto -->
-  <div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+  <div class="modal fade modal-front" id="imageModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
       <div class="modal-content modal-product">
+        <div class="modal-header border-0">
+          <h6 class="modal-title">Imagen del producto</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
         <div class="modal-body position-relative p-0">
-          <button type="button" class="btn-close position-absolute end-0 m-2" data-bs-dismiss="modal" aria-label="Close"></button>
           <img id="modalImage" src="" class="w-100" alt="Producto">
           <div class="position-absolute top-50 start-0 translate-middle-y p-2">
-            <button id="imgPrev" class="btn btn-dark">â€¹</button>
+            <button id="imgPrev" class="btn btn-dark">‹</button>
           </div>
           <div class="position-absolute top-50 end-0 translate-middle-y p-2">
-            <button id="imgNext" class="btn btn-dark">â€º</button>
+            <button id="imgNext" class="btn btn-dark">›</button>
           </div>
         </div>
       </div>
