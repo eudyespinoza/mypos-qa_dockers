@@ -2850,19 +2850,17 @@ async function loadProductosAPI(){
     while (true){
       const url = `/api/productos?store=${encodeURIComponent(store)}&page=${page}&items_per_page=${pageSize}`;
       const resp = await fetch(url);
-      if(!resp.ok) throw new Error('Error al cargar productos');
+      if (!resp.ok) throw new Error('Error al obtener productos');
       const chunk = await resp.json();
       if (!Array.isArray(chunk) || chunk.length === 0) break;
       all = all.concat(chunk);
       if (chunk.length < pageSize) break;
       page += 1;
-      if (page > 200) break; // safety guard
+      if (page > 200) break; // límite de seguridad
     }
     state.productos = all.map(normalizeProduct);
-  }catch(e){ console.error('loadProductosAPI', e); toast('No se pudieron cargar productos'); }
+  }catch(e){ console.error('loadProductosAPI', e); try{ toast('No se pudieron cargar productos'); }catch(_){} }
 }
-
-let currentUserEmail = null;
 async function loadUserInfo(){
   try{
     const resp = await fetch('/api/user_info');
@@ -2888,73 +2886,6 @@ function saveCartRemote(){
     }catch(e){ console.warn('No se pudo guardar carrito remoto', e); }
   }, 400);
 }
-
-// ========================== Presupuesto / Impresión ==========================
-function imprimirPresupuesto(){ try{ if (typeof generatePdfOnly === 'function') { generatePdfOnly(); return; } else { toast('Generador de presupuesto no disponible'); } } catch(e){ console.error('imprimirPresupuesto error:', e); toast('Error inesperado al generar presupuesto'); } }
-
-// Previsualización estilada de factura (Bootstrap)
-window.__showInvoicePreviewModal = function(ctx){
-  return new Promise((resolve)=>{
-    let modalEl = document.getElementById('invoicePreviewModal');
-    if (!modalEl){
-      modalEl = document.createElement('div');
-      modalEl.id = 'invoicePreviewModal';
-      modalEl.className = 'modal fade';
-      modalEl.tabIndex = -1;
-      modalEl.innerHTML = `
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-          <div class="modal-content shadow-lg border-0">
-            <div class="modal-header bg-primary text-white">
-              <h5 class="modal-title"><i class="bi bi-receipt-cutoff me-2"></i> Previsualización de Factura</h5>
-              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-              <div id="invoicePreviewBody"></div>
-            </div>
-            <div class="modal-footer">
-              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-              <button type="button" id="invoicePreviewConfirm" class="btn btn-primary">Confirmar y Enviar</button>
-            </div>
-          </div>
-        </div>`;
-      document.body.appendChild(modalEl);
-    }
-    const contenido = document.getElementById('invoicePreviewBody');
-    if (contenido){
-      const tipoDocTxt = ctx.docTipo===80?'CUIT':(ctx.docTipo===96?'DNI':'SD');
-      const fechaFmt = `${ctx.fecha.substring(6,8)}/${ctx.fecha.substring(4,6)}/${ctx.fecha.substring(0,4)}`;
-      contenido.innerHTML = `
-        <div class="row g-3">
-          <div class="col-12 col-md-6">
-            <div class="small text-secondary">Cliente</div>
-            <div class="fw-medium">${(ctx.cliente?.nombre || ctx.cliente?.nombre_cliente || 'Consumidor Final')}</div>
-            <div class="small text-secondary">${tipoDocTxt}: ${ctx.docNro || 'N/A'}</div>
-          </div>
-          <div class="col-12 col-md-6 text-md-end">
-            <div class="small text-secondary">Total</div>
-            <div class="fs-4 fw-bold text-success">$ ${(ctx.totales?.total||0).toFixed(2)}</div>
-          </div>
-          <div class="col-12">
-            <div class="card bg-body-tertiary border-0">
-              <div class="card-body">
-                <div class="d-flex justify-content-between"><span>Subtotal</span><span>$ ${(ctx.totales?.subtotal||0).toFixed(2)}</span></div>
-                <div class="d-flex justify-content-between"><span>IVA</span><span>$ ${(ctx.totales?.impuestos||0).toFixed(2)}</span></div>
-                <div class="d-flex justify-content-between"><span>Punto de Venta</span><span>${ctx.ptoVta}</span></div>
-                <div class="d-flex justify-content-between"><span>Fecha</span><span>${fechaFmt}</span></div>
-              </div>
-            </div>
-          </div>
-        </div>`;
-    }
-    const bsModal = bootstrap.Modal.getOrCreateInstance(modalEl);
-    const onHide = ()=>{ modalEl.removeEventListener('hidden.bs.modal', onHide); resolve(false); };
-    modalEl.addEventListener('hidden.bs.modal', onHide);
-    bsModal.show();
-    const confirmBtn = document.getElementById('invoicePreviewConfirm');
-    const onConfirm = ()=>{ confirmBtn.removeEventListener('click', onConfirm); modalEl.removeEventListener('hidden.bs.modal', onHide); bsModal.hide(); resolve(true); };
-    confirmBtn.addEventListener('click', onConfirm);
-  });
-};
 
 // ========================== Facturación AFIP ==========================
 async function facturar() {
