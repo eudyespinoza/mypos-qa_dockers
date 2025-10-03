@@ -399,7 +399,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   poblarCategorias();
   try { poblarCoverageGroups(); } catch {}
   renderCatalogo();
-  renderCarrito();
+  // Alinear precios del carrito con productos cargados (por si vienen de remoto/otra vista)
+  try { updateCartPricesRetail(); } catch(_) { renderCarrito(); }
 
   // ========================== Fallback Bootstrap Modals ==========================
   // Si Bootstrap JS no cargó (CDN bloqueado), proveer una apertura/cierre básica de modales
@@ -2830,7 +2831,28 @@ function addToCartConfirmedRetail(){
   renderCarrito();
   save();
   saveCartRemote();
-  try { bootstrap.Modal.getInstance(document.getElementById('quantityModalRetail'))?.hide(); } catch(_){}
+  // Cerrar el modal de cantidad de forma robusta (con o sin Bootstrap)
+  try {
+    const el = document.getElementById('quantityModalRetail');
+    if (el) {
+      if (window.bootstrap && window.bootstrap.Modal) {
+        window.bootstrap.Modal.getOrCreateInstance(el).hide();
+      } else if (typeof window.hideModalById === 'function') {
+        window.hideModalById('quantityModalRetail');
+      } else {
+        // Fallback duro si no hay helpers
+        el.classList.remove('show');
+        el.style.display = 'none';
+        try { document.querySelector('.modal-backdrop')?.remove(); } catch(_){}
+        try { document.body.classList.remove('modal-open'); } catch(_){}
+      }
+    }
+  } catch(_){
+    try {
+      const el = document.getElementById('quantityModalRetail');
+      if (el) { el.classList.remove('show'); el.style.display = 'none'; }
+    } catch(__){}
+  }
   currentProductToAdd = null;
 }
 
@@ -2843,15 +2865,23 @@ document.getElementById('cartObservationsRetail')?.addEventListener('input', (e)
 
 // Actualizar precios de carrito segÃºn store/productos cargados
 function updateCartPricesRetail(){
-  const map = new Map(state.productos.map(p => [String(p.id), p]));
-  (state.carrito.items||[]).forEach(it => {
-    const p = map.get(String(it.id));
-    if (p){
-      it.precio = Number(p.precio||0);
-      it.iva = p.iva||it.iva;
-      it.unidad = p.unidad||it.unidad;
-      it.multiplo = Number(p.multiplo||it.multiplo||1);
-    }
+  const map = new Map((state.productos||[]).map(p => [String(p.id), p]));
+  const items = state.carrito?.items || [];
+  items.forEach(it => {
+    const key = (it != null && it.id != null) ? String(it.id)
+               : (it != null && it.productId != null) ? String(it.productId)
+               : null;
+    if (!key) return;
+    const p = map.get(key);
+    if (!p) return;
+    // Normalizar shape del item de carrito con el catálogo actual
+    it.id = p.id;
+    if (!it.nombre && p.nombre) it.nombre = p.nombre;
+    it.precio = Number(p.precio||0);
+    it.price = Number(p.precio||0); // compatibilidad legacy
+    it.iva = p.iva ?? it.iva ?? 21;
+    it.unidad = p.unidad || it.unidad || 'Un';
+    it.multiplo = Number(p.multiplo || it.multiplo || 1);
   });
   renderCarrito();
 }
@@ -2876,6 +2906,8 @@ function normalizeProduct(p){
 }
 
 async function loadProductosAPI(){
+  // Mostrar spinner global durante la carga de productos
+  try { showSpinner?.(); } catch(_){ try { const s=document.getElementById('spinner'); if(s) s.style.display='flex'; } catch(__){} }
   try{
     const store = state.filtros.store || 'BA001GC';
     const pageSize = 5000;
@@ -2893,7 +2925,13 @@ async function loadProductosAPI(){
       if (page > 200) break; // límite de seguridad
     }
     state.productos = all.map(normalizeProduct);
-  }catch(e){ console.error('loadProductosAPI', e); try{ toast('No se pudieron cargar productos'); }catch(_){} }
+  }catch(e){
+    console.error('loadProductosAPI', e);
+    try{ toast('No se pudieron cargar productos'); }catch(_){}
+  } finally {
+    // Ocultar spinner
+    try { hideSpinner?.(); } catch(_){ try { const s=document.getElementById('spinner'); if(s) s.style.display='none'; } catch(__){} }
+  }
 }
 async function loadUserInfo(){
   try{
