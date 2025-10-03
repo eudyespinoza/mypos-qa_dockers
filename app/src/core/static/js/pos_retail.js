@@ -34,7 +34,7 @@ const state = {
     quotation_id: null,
     type: "new",
   },
-  filtros: { q: "", categoria: "", orden: "relevancia", coverage:"", minPrice:null, maxPrice:null, stockPos:true, stockZero:true, stockNeg:true, store:null },
+  filtros: { q: "", categoria: "", orden: "relevancia", coverage:"", minPrice:null, maxPrice:null, stockPos:true, stockZero:true, stockNeg:true, excludeSpecial:true, store:null },
   clientes: [],
   tema: "dark",
   currentPage: 1,
@@ -180,7 +180,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   $("#btnLimpiarFiltros").addEventListener("click", () => {
-    state.filtros = { q: "", categoria: "", orden: "relevancia", coverage:"", minPrice:null, maxPrice:null, stockPos:true, stockZero:true, stockNeg:true, store: state.filtros.store };
+    state.filtros = { q: "", categoria: "", orden: "relevancia", coverage:"", minPrice:null, maxPrice:null, stockPos:true, stockZero:true, stockNeg:true, excludeSpecial:true, store: state.filtros.store };
     $("#inputBuscar").value = "";
     $("#selectCategoria").value = "";
     $("#selectOrden").value = "relevancia";
@@ -191,6 +191,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById('stockPos').checked = true;
     document.getElementById('stockZero').checked = true;
     document.getElementById('stockNeg').checked = true;
+    document.getElementById('excludeSpecialRetail').checked = true;
     renderCatalogo();
   });
 
@@ -216,6 +217,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // Botón navbar: abrir escáner
   document.getElementById('btnOpenScanner')?.addEventListener('click', openScannerModalRetail);
+
+  // Filtro: excluir categorías especiales (Outlet / Saldo / 2da / Lote)
+  try {
+    const ex = document.getElementById('excludeSpecialRetail');
+    if (ex) {
+      ex.checked = (state.filtros.excludeSpecial !== false); // por defecto true
+      state.filtros.excludeSpecial = ex.checked;
+      ex.addEventListener('change', (e)=>{ state.filtros.excludeSpecial = !!e.target.checked; renderCatalogo(); });
+    }
+  } catch {}
 
   // Interceptor para detectar confirms problemáticos del cache (sin forzar respuesta)
   const originalConfirm = window.confirm;
@@ -1845,6 +1856,15 @@ function applyFiltersAndSort(arr){
     productos = productos.filter(p => p.categoria === state.filtros.categoria);
   }
   if (state.filtros.coverage) productos = productos.filter(p => normalizeText(p.grupo_cobertura||'') === state.filtros.coverage);
+  // Excluir categorías especiales (palabras en nombre/SKU) similar a scripts.js
+  if (state.filtros.excludeSpecial) {
+    const excludeWords = ["outlet", "outle", "2da", "saldo", "lote", "@", "//", "pedido", "outl"];
+    productos = productos.filter(p => {
+      const name = normalizeText(p.nombre || '');
+      const sku  = normalizeText(p.sku || '');
+      return !excludeWords.some(w => name.includes(w) || sku.includes(w) || name.startsWith(w) || name.endsWith(w));
+    });
+  }
   if (state.filtros.minPrice != null) productos = productos.filter(p => Number(p.precio||0) >= state.filtros.minPrice);
   if (state.filtros.maxPrice != null) productos = productos.filter(p => Number(p.precio||0) <= state.filtros.maxPrice);
   productos = productos.filter(p => {
@@ -1920,6 +1940,9 @@ function renderActiveFiltersChips(){
     const parts = []; if (f.stockPos) parts.push("+"); if (f.stockZero) parts.push("0"); if (f.stockNeg) parts.push("-");
     addChip("stock", `Stock: ${parts.join("/")}`, ()=>{ f.stockPos = f.stockZero = f.stockNeg = true; ["stockPos","stockZero","stockNeg"].forEach(id=>{ const el=document.getElementById(id); if(el){ el.checked=true; } }); });
   }
+  if (f.excludeSpecial) {
+    addChip("excludeSpecial", "Sin Outlet/Saldo/2da/Lote", ()=>{ f.excludeSpecial=false; const el=document.getElementById('excludeSpecialRetail'); if(el){ el.checked=false; } });
+  }
   if (f.store){ addChip("store", `Sucursal: ${f.store}`, ()=>{}); }
   wrap.innerHTML="";
   chips.forEach(c => wrap.appendChild(c));
@@ -1928,10 +1951,10 @@ function renderActiveFiltersChips(){
 // === Imagen modal ===
 let modalImages = [];
 let modalIndex = 0;
-function showImageModal(productId){
+function showImageModal(productId, initialIndex){
   findAvailableImages(productId).then(images => {
     modalImages = images.length? images: ['/static/img/default.jpg'];
-    modalIndex = 0;
+    modalIndex = (typeof initialIndex === 'number' && initialIndex >= 0 && initialIndex < modalImages.length) ? initialIndex : 0;
     const img = document.getElementById('modalImage');
     if (!img) return;
     img.src = modalImages[0];
@@ -2016,8 +2039,14 @@ function renderPagination(total, pages){
 }
 
 async function findAvailableImages(productId){
-  const checks = [1,2,3].map(i => getImageUrl(productId,i));
-  const results = await Promise.all(checks.map(url => imageExists(url, productId, 0).then(exists => exists? url: null)));
+  // Probar varias posiciones de imagen (1..5) y respetar el índice para el caché
+  const indices = [1,2,3,4,5];
+  const results = await Promise.all(
+    indices.map(i => {
+      const url = getImageUrl(productId, i);
+      return imageExists(url, productId, i).then(exists => exists ? url : null);
+    })
+  );
   return results.filter(Boolean);
 }
 
@@ -2126,8 +2155,8 @@ try {
       mainImg.style.transformOrigin = `${x}% ${y}%`;
     };
     zoomWrap.onmouseleave = function(){ mainImg.style.transformOrigin = 'center center'; };
-    // Click para abrir modal de imágenes a pantalla completa (opcional)
-    mainImg.onclick = function(){ try { if (pid) showImageModal(pid); } catch(_){} };
+  // Click para abrir modal de imágenes a pantalla completa, respetando el índice actual
+  mainImg.onclick = function(){ try { if (pid) showImageModal(pid, detailsIndex); } catch(_){} };
   }
 } catch(_){}
 
