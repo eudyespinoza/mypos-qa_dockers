@@ -40,45 +40,69 @@
       transition: transform 0.4s ease-out;
     }
     
-    /* Mejoras específicas para el carrito offcanvas */
+    /* Carrito fullscreen optimizado */
+    #offCarrito {
+      height: 100vh !important;
+    }
+    
     #offCarrito .offcanvas-header {
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 1020;
       backdrop-filter: blur(20px);
+      box-shadow: var(--shadow-sm);
     }
     
-    /* Estilo para elementos del carrito */
-    #offCarrito .list-group-item {
-      background: var(--bs-card-bg);
-      border: 1px solid var(--bs-border-color-translucent);
-      border-radius: var(--bs-border-radius);
-      margin-bottom: var(--spacing-sm);
+    /* Layout responsivo del carrito */
+    @media (min-width: 992px) {
+      #offCarrito .col-lg-8 {
+        border-right: 2px solid var(--bs-border-color-translucent);
+      }
+    }
+    
+    /* Animación para el badge del contador */
+    @keyframes bounceIn {
+      0% { transform: scale(0.3); opacity: 0; }
+      50% { transform: scale(1.05); }
+      70% { transform: scale(0.9); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    
+    #cartItemCount {
+      animation: bounceIn 0.5s ease-out;
+    }
+    
+    /* Efectos hover para las cards del carrito */
+    #offCarrito .card {
       transition: all var(--transition-base);
     }
     
-    #offCarrito .list-group-item:hover {
-      transform: translateY(-2px);
+    #offCarrito .card:hover {
+      transform: translateY(-1px);
       box-shadow: var(--shadow-md);
     }
     
-    /* Botones de cantidad en el carrito */
-    #offCarrito .btn-outline-secondary {
-      border-radius: 50%;
-      width: 32px;
-      height: 32px;
+    /* Mejoras para los botones de acción rápida */
+    #offCarrito .btn-sm {
+      min-height: 60px;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 0;
+      gap: 4px;
+    }
+    
+    /* Botón de facturar destacado */
+    #btnFacturar {
+      background: var(--brand-gradient) !important;
+      border: none;
+      box-shadow: var(--shadow-primary);
       transition: all var(--transition-base);
     }
     
-    #offCarrito .btn-outline-secondary:hover {
-      background: var(--brand-primary);
-      border-color: var(--brand-primary);
-      color: white;
-      transform: scale(1.1);
+    #btnFacturar:hover {
+      box-shadow: var(--shadow-primary-hover);
+      transform: translateY(-2px);
     }
 
     /* Botón flotante de WhatsApp (local al POS) */
@@ -273,92 +297,212 @@
     </div>
   </main>
 
-  <!-- Offcanvas Carrito -->
-  <div class="offcanvas offcanvas-end offcanvas-fullscreen" tabindex="-1" id="offCarrito" aria-labelledby="offCarritoLabel">
-    <div class="offcanvas-header border-bottom">
-      <h5 class="offcanvas-title d-flex align-items-center gap-2" id="offCarritoLabel">
-        <i class="bi bi-cart3"></i> Carrito
-      </h5>
-      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+  <!-- Offcanvas Carrito Fullscreen Mejorado -->
+  <div class="offcanvas offcanvas-end w-100" tabindex="-1" id="offCarrito" aria-labelledby="offCarritoLabel">
+    <!-- Header Sticky del Carrito -->
+    <div class="offcanvas-header border-bottom bg-body sticky-top" style="z-index: 1020;">
+      <div class="d-flex align-items-center justify-content-between w-100">
+        <h4 class="offcanvas-title d-flex align-items-center gap-2 m-0" id="offCarritoLabel">
+          <i class="bi bi-cart3 text-primary"></i> 
+          <span>Carrito de Compras</span>
+          <span class="badge bg-primary rounded-pill" id="cartItemCount">0</span>
+        </h4>
+        <div class="d-flex gap-2">
+          <button id="btnRestaurarCarrito" class="btn btn-outline-info btn-sm" title="Restaurar último backup del carrito" style="display: none;">
+            <i class="bi bi-arrow-counterclockwise"></i> Restaurar
+          </button>
+          <button id="btnLimpiarTodoCarrito" class="btn btn-outline-danger btn-sm" title="Limpiar todo el carrito incluyendo cliente">
+            <i class="bi bi-trash"></i> Limpiar Todo
+          </button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="offcanvas" aria-label="Cerrar">
+            <i class="bi bi-x-lg"></i> Cerrar
+          </button>
+        </div>
+      </div>
     </div>
-    <div class="offcanvas-body d-flex flex-column gap-3">
-      <!-- Cliente -->
-      <div class="card border-0 shadow-sm">
-        <div class="card-body">
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <div class="small text-secondary">Cliente</div>
-              <div id="lblCliente" class="fw-medium">Consumidor final</div>
-              <div id="lblClienteDoc" class="small text-secondary"></div>
-              <div id="lblClienteContacto" class="small text-secondary"></div>
-              <div id="lblClienteDireccion" class="small text-secondary"></div>
-              <div id="lblPresupuestoInfo" class="small text-info mt-1"></div>
+
+    <div class="offcanvas-body p-0">
+      <div class="container-fluid h-100">
+        <div class="row g-0 h-100">
+          
+          <!-- Columna Izquierda: Cliente + Productos -->
+          <div class="col-12 col-lg-8 d-flex flex-column h-100 border-end">
+            
+            <!-- Sección Cliente -->
+            <div class="p-3 border-bottom" style="background: var(--bs-secondary-bg);">
+              <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                  <div class="row align-items-center">
+                    <div class="col-12 col-md-8">
+                      <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-person-circle text-primary"></i>
+                        <h6 class="mb-0">Cliente</h6>
+                      </div>
+                      <div class="client-info">
+                        <div id="lblCliente" class="fw-bold text-primary">Consumidor Final</div>
+                        <div id="lblClienteDoc" class="text-muted small"></div>
+                        <div id="lblClienteContacto" class="text-muted small"></div>
+                        <div id="lblClienteDireccion" class="text-muted small"></div>
+                        <div id="lblPresupuestoInfo" class="text-info small mt-1"></div>
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-4 text-md-end mt-2 mt-md-0">
+                      <div class="d-flex flex-md-column gap-2">
+                        <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#clientSearchModal">
+                          <i class="bi bi-person-plus"></i> Seleccionar
+                        </button>
+                        <button id="btnLimpiarCliente" class="btn btn-outline-secondary btn-sm" title="Remover cliente">
+                          <i class="bi bi-person-x"></i> Limpiar
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="d-flex gap-2">
-              <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#clientSearchModal">
-                <i class="bi bi-person-plus"></i> Seleccionar
-              </button>
-              <button id="btnLimpiarCliente" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-person-x"></i>
-              </button>
+
+            <!-- Sección Productos (Scrolleable) -->
+            <div class="flex-grow-1 p-3" style="overflow-y: auto; max-height: calc(100vh - 400px);">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="mb-0">
+                  <i class="bi bi-basket text-primary"></i> Productos en el Carrito
+                </h6>
+                <button id="btnLimpiarProductos" class="btn btn-outline-warning btn-sm" title="Limpiar solo los productos">
+                  <i class="bi bi-basket"></i> Limpiar Productos
+                </button>
+              </div>
+              
+              <div id="listCarrito" class="vstack gap-2">
+                <!-- Items del carrito se insertan aquí por JS -->
+                <div class="text-center text-muted py-5" id="emptyCartMessage">
+                  <i class="bi bi-cart-x display-4 text-muted"></i>
+                  <p class="mt-2">No hay productos en el carrito</p>
+                  <small>Agrega productos desde el catálogo</small>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      </div>
 
-      <!-- Items -->
-      <div class="card border-0 shadow-sm flex-grow-1">
-        <div class="card-header bg-body-secondary">Productos</div>
-        <div class="card-body p-0">
-          <div id="listCarrito" class="list-group list-group-flush">
-            <!-- Items por JS -->
-          </div>
-        </div>
-      </div>
-
-      <!-- Totales -->
-      <div class="card border-0 shadow-sm">
-        <div class="card-body">
-          <div class="d-flex justify-content-between"><span>Subtotal</span><span id="totSubtotal">$ 0,00</span></div>
-          <div class="d-flex justify-content-between"><span>Descuentos</span><span id="totDescuentos">$ 0,00</span></div>
-          <div class="d-flex justify-content-between"><span>Impuestos</span><span id="totImpuestos">$ 0,00</span></div>
-          <div class="d-flex justify-content-between fw-bold fs-5 mt-2"><span>Total</span><span id="totTotal">$ 0,00</span></div>
-          <div class="d-flex justify-content-between small text-secondary mt-1">
-            <span>Peso / &Iacute;tems</span><span id="totPeso">0 kg / 0</span>
           </div>
 
-          <div class="mt-3">
-            <label for="cartObservationsRetail" class="form-label">Observaciones</label>
-            <textarea id="cartObservationsRetail" class="form-control" rows="2" placeholder="Ingrese observaciones"></textarea>
-          </div>
+          <!-- Columna Derecha: Totales + Acciones -->
+          <div class="col-12 col-lg-4 d-flex flex-column h-100 bg-body-secondary">
+            
+            <!-- Resumen Totales -->
+            <div class="p-3 flex-shrink-0">
+              <div class="card border-0 shadow-sm">
+                <div class="card-header">
+                  <h6 class="mb-0">
+                    <i class="bi bi-calculator"></i> Resumen
+                  </h6>
+                </div>
+                <div class="card-body totals-section">
+                  <div class="d-flex justify-content-between py-1">
+                    <span>Subtotal:</span>
+                    <span id="totSubtotal" class="fw-medium">$ 0,00</span>
+                  </div>
+                  <div class="d-flex justify-content-between py-1">
+                    <span>Descuentos:</span>
+                    <span id="totDescuentos" class="text-success fw-medium">$ 0,00</span>
+                  </div>
+                  <div class="d-flex justify-content-between py-1">
+                    <span>Impuestos:</span>
+                    <span id="totImpuestos" class="fw-medium">$ 0,00</span>
+                  </div>
+                  <hr class="my-2">
+                  <div class="d-flex justify-content-between py-1">
+                    <span class="fs-5 fw-bold">TOTAL:</span>
+                    <span id="totTotal" class="fs-4 fw-bold text-primary">$ 0,00</span>
+                  </div>
+                  <div class="d-flex justify-content-between small text-muted mt-1">
+                    <span>Items:</span>
+                    <span id="totPeso">0 kg / 0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
 
-          <div class="d-flex gap-2 mt-3 flex-wrap">
-            <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#modalDescuentos">
-              <i class="bi bi-percent"></i> Descuento (F6)
-            </button>
-            <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#modalLogistica">
-              <i class="bi bi-truck"></i> Log&iacute;stica (F7)
-            </button>
-            <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#paymentSimulatorModal" onclick="try{openPaymentSimulator()}catch(e){}">
-              <i class="bi bi-credit-card-2-front"></i> Simular pago (F8)
-            </button>
-          </div>
-          <div class="d-flex gap-2 mt-2 flex-wrap align-items-stretch">
-            <button id="btnGenerateQuotation" class="btn btn-outline-primary">
-              <i class="bi bi-file-earmark-text"></i> Generar presupuesto
-            </button>
-            <button id="btnGenerateLocalQuotation" class="btn btn-outline-secondary">
-              <i class="bi bi-printer"></i> Presupuesto local (PDF)
-            </button>
-            <button id="btnRecoverQuotation" class="btn btn-outline-secondary">
-              <i class="bi bi-search"></i> Recuperar presupuesto
-            </button>
-            <button id="btnRecoverOrder" class="btn btn-outline-secondary">
-              <i class="bi bi-box-arrow-in-down"></i> Recuperar pedido
-            </button>
-            <button id="btnFacturar" class="btn btn-primary ms-auto">
-              <i class="bi bi-receipt"></i> Facturar (F10)
-            </button>
+            <!-- Observaciones -->
+            <div class="p-3 flex-shrink-0">
+              <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                  <label for="cartObservationsRetail" class="form-label fw-medium">
+                    <i class="bi bi-chat-text"></i> Observaciones
+                  </label>
+                  <textarea id="cartObservationsRetail" class="form-control" rows="3" 
+                    placeholder="Ingrese observaciones para la venta..."></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Acciones Rápidas -->
+            <div class="p-3 flex-shrink-0">
+              <div class="card border-0 shadow-sm">
+                <div class="card-header">
+                  <h6 class="mb-0">
+                    <i class="bi bi-gear"></i> Acciones
+                  </h6>
+                </div>
+                <div class="card-body quick-actions">
+                  <div class="row g-2">
+                    <div class="col-6">
+                      <button class="btn btn-outline-success w-100" data-bs-toggle="modal" data-bs-target="#modalDescuentos">
+                        <i class="bi bi-percent"></i><br>
+                        <small>Descuento</small>
+                      </button>
+                    </div>
+                    <div class="col-6">
+                      <button class="btn btn-outline-info w-100" data-bs-toggle="modal" data-bs-target="#modalLogistica">
+                        <i class="bi bi-truck"></i><br>
+                        <small>Logística</small>
+                      </button>
+                    </div>
+                    <div class="col-6">
+                      <button class="btn btn-outline-warning w-100" data-bs-toggle="modal" data-bs-target="#paymentSimulatorModal" onclick="try{openPaymentSimulator()}catch(e){}">
+                        <i class="bi bi-credit-card-2-front"></i><br>
+                        <small>Pago</small>
+                      </button>
+                    </div>
+                    <div class="col-6">
+                      <button id="btnGenerateQuotation" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-file-earmark-text"></i><br>
+                        <small>Cotización</small>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Botones Principales -->
+            <div class="p-3 mt-auto flex-shrink-0 bg-body border-top">
+              <div class="row g-2">
+                <div class="col-12">
+                  <button id="btnFacturar" class="btn btn-primary w-100 btn-lg">
+                    <i class="bi bi-receipt fs-5"></i>
+                    <div class="ms-2">
+                      <div class="fw-bold">FACTURAR (F10)</div>
+                      <small>Procesar venta</small>
+                    </div>
+                  </button>
+                </div>
+                <div class="col-6">
+                  <button id="btnGenerateLocalQuotation" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-printer"></i> PDF Local
+                  </button>
+                </div>
+                <div class="col-6">
+                  <button id="btnRecoverQuotation" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-search"></i> Recuperar
+                  </button>
+                </div>
+                <div class="col-12 mt-2">
+                  <button id="btnRecoverOrder" class="btn btn-outline-info w-100">
+                    <i class="bi bi-box-arrow-in-down"></i> Recuperar Pedido
+                  </button>
+                </div>
+              </div>
+            </div>
+
           </div>
         </div>
       </div>
@@ -1071,153 +1215,12 @@
   {% endif %}
 
   <!-- Contenedor para toasts profesionales -->
-  <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 11000;">
+  <div class="toast-container position-fixed bottom-0 start-0 p-3" style="z-index: 11000;">
     <!-- Los toasts se insertarán aquí dinámicamente -->
   </div>
 
-  <script>
-    // ========================================
-    // FUNCIONES PARA TOASTS PROFESIONALES
-    // ========================================
-    
-    function showToast(message, type = 'info', duration = 5000) {
-      const toastContainer = document.querySelector('.toast-container');
-      if (!toastContainer) return;
-      
-      const toastId = 'toast-' + Date.now();
-      const iconMap = {
-        success: 'bi-check-circle-fill',
-        warning: 'bi-exclamation-triangle-fill', 
-        danger: 'bi-x-circle-fill',
-        info: 'bi-info-circle-fill'
-      };
-      
-      const titleMap = {
-        success: 'Éxito',
-        warning: 'Advertencia',
-        danger: 'Error', 
-        info: 'Información'
-      };
-      
-      const toastHtml = `
-        <div class="toast toast-${type} animate-slide-right" id="${toastId}" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="${duration}">
-          <div class="toast-header">
-            <i class="bi ${iconMap[type]} text-${type} me-2"></i>
-            <strong class="me-auto">${titleMap[type]}</strong>
-            <small class="text-muted">${new Date().toLocaleTimeString()}</small>
-            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Cerrar"></button>
-          </div>
-          <div class="toast-body">
-            ${message}
-          </div>
-        </div>
-      `;
-      
-      toastContainer.insertAdjacentHTML('beforeend', toastHtml);
-      
-      const toastElement = document.getElementById(toastId);
-      const toast = new bootstrap.Toast(toastElement);
-      
-      toast.show();
-      
-      // Remover el toast del DOM después de que se oculte
-      toastElement.addEventListener('hidden.bs.toast', () => {
-        toastElement.remove();
-      });
-      
-      return toast;
-    }
-    
-    // Funciones helper específicas
-    window.showSuccessToast = (message, duration) => showToast(message, 'success', duration);
-    window.showWarningToast = (message, duration) => showToast(message, 'warning', duration);
-    window.showErrorToast = (message, duration) => showToast(message, 'danger', duration);
-    window.showInfoToast = (message, duration) => showToast(message, 'info', duration);
-    
-    // ========================================
-    // MEJORAS PARA MODALES
-    // ========================================
-    
-    // Agregar efectos de entrada a modales
-    document.addEventListener('DOMContentLoaded', function() {
-      const modals = document.querySelectorAll('.modal');
-      
-      modals.forEach(modal => {
-        modal.addEventListener('show.bs.modal', function() {
-          this.classList.add('animate-fade-in');
-          const dialog = this.querySelector('.modal-dialog');
-          if (dialog) {
-            dialog.classList.add('animate-scale-in');
-          }
-        });
-        
-        modal.addEventListener('hide.bs.modal', function() {
-          this.classList.remove('animate-fade-in');
-          const dialog = this.querySelector('.modal-dialog');
-          if (dialog) {
-            dialog.classList.remove('animate-scale-in');
-          }
-        });
-      });
-      
-      // Agregar efectos a offcanvas
-      const offcanvases = document.querySelectorAll('.offcanvas');
-      
-      offcanvases.forEach(offcanvas => {
-        offcanvas.addEventListener('show.bs.offcanvas', function() {
-          this.classList.add('animate-slide-right');
-        });
-        
-        offcanvas.addEventListener('hide.bs.offcanvas', function() {
-          this.classList.remove('animate-slide-right');
-        });
-      });
-      
-      // Mejorar el spinner overlay
-      const spinner = document.getElementById('spinner');
-      if (spinner) {
-        // Override de funciones globales si existen
-        window.showSpinner = function(message = 'Procesando solicitud...') {
-          const textEl = spinner.querySelector('.loading-text');
-          if (textEl) {
-            textEl.innerHTML = `<i class="bi bi-gear"></i> ${message}`;
-          }
-          spinner.style.display = 'flex';
-        };
-        
-        window.hideSpinner = function() {
-          spinner.style.display = 'none';
-        };
-      }
-    });
-    
-    // ========================================
-    // EJEMPLOS DE USO (para testing)
-    // ========================================
-    
-    // Ejemplo: showSuccessToast('Producto agregado al carrito correctamente');
-    // Ejemplo: showErrorToast('No se pudo procesar la solicitud');
-    // Ejemplo: showWarningToast('El stock es limitado para este producto');
-    // Ejemplo: showInfoToast('Presiona F1 para ver todos los atajos disponibles');
-    
-  </script>
-  
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
