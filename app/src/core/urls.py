@@ -44,6 +44,7 @@ urlpatterns = [
     path('api/get_user_cart', views.api_get_user_cart, name='api_get_user_cart'),
 
     # Simulador (V5-like) interno
+    path('api/simulador/boot', views.api_sim_boot, name='api_sim_boot'),
     path('api/simulador/masters', views.api_sim_masters, name='api_sim_masters'),
     path('api/simulador/plans', views.api_sim_plans, name='api_sim_plans'),
     path('api/simulador/discounts', views.api_sim_discounts, name='api_sim_discounts'),
@@ -71,6 +72,7 @@ urlpatterns = [
 
     # Simulador V5-like UI + rutas compatibles (tal cual proyecto externo)
     path('maestros/simulador/', views.simulador_v5_ui, name='simulador_v5_ui'),
+    path('maestros/simulador/api/boot', views.api_sim_boot, name='sim_v5_boot'),
     path('maestros/simulador/api/masters', views.api_sim_masters, name='sim_v5_masters'),
     path('maestros/simulador/api/plans', views.api_sim_plans, name='sim_v5_plans'),
     path('maestros/simulador/api/discounts', views.api_sim_discounts, name='sim_v5_discounts'),

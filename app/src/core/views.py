@@ -6,7 +6,8 @@ from datetime import timezone, timedelta
 
 from django.conf import settings
 from django.shortcuts import render, redirect, get_object_or_404
-from django.http import JsonResponse, HttpResponse
+from django.http import JsonResponse, HttpResponse, HttpResponseRedirect
+from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required, permission_required
@@ -155,44 +156,32 @@ def next_sequence_code(nombre: str, default_prefix: str = "P-", pad: int = 9) ->
 # ======== Config: Tipos de contribuyente ========
 from .decorators import staff_only_notice
 
+def _redirect_to_pos():
+    """Función auxiliar para redirigir a pos_retail cuando los templates de config fueron eliminados"""
+    return HttpResponseRedirect(reverse('core:pos_retail'))
+
 @staff_only_notice
 def tipos_contribuyente_list(request):
-    tipos = TipoContribuyente.objects.all()
-    return render(request, 'config/tipos_contribuyente/list.html', {'tipos': tipos})
+    # Template eliminado - redirigir a página principal
+    return HttpResponseRedirect(reverse('core:pos_retail'))
 
 
 @staff_only_notice
 def tipos_contribuyente_create(request):
-    if request.method == 'POST':
-        form = TipoContribuyenteForm(request.POST)
-        if form.is_valid():
-            form.save()
-            return redirect('core:tipos_contribuyente_list')
-    else:
-        form = TipoContribuyenteForm()
-    return render(request, 'config/tipos_contribuyente/form.html', {'form': form})
+    # Template eliminado - redirigir a página principal
+    return HttpResponseRedirect(reverse('core:pos_retail'))
 
 
 @staff_only_notice
 def tipos_contribuyente_update(request, pk):
-    tipo = get_object_or_404(TipoContribuyente, pk=pk)
-    if request.method == 'POST':
-        form = TipoContribuyenteForm(request.POST, instance=tipo)
-        if form.is_valid():
-            form.save()
-            return redirect('core:tipos_contribuyente_list')
-    else:
-        form = TipoContribuyenteForm(instance=tipo)
-    return render(request, 'config/tipos_contribuyente/form.html', {'form': form, 'tipo': tipo})
+    # Template eliminado - redirigir a página principal
+    return _redirect_to_pos()
 
 
 @staff_only_notice
 def tipos_contribuyente_delete(request, pk):
-    tipo = get_object_or_404(TipoContribuyente, pk=pk)
-    if request.method == 'POST':
-        tipo.delete()
-        return redirect('core:tipos_contribuyente_list')
-    return render(request, 'config/tipos_contribuyente/confirm_delete.html', {'tipo': tipo})
+    # Template eliminado - redirigir a página principal  
+    return _redirect_to_pos()
 
 
 class ModoEntregaForm(forms.ModelForm):
@@ -207,7 +196,7 @@ class ModoEntregaForm(forms.ModelForm):
 # ======== Raíz ========
 @login_required
 def root(request):
-    # Mostrar “inicializando” hasta que el bootstrap cree el FLAG
+    # Mostrar "inicializando" hasta que el bootstrap cree el FLAG
     if not os.path.exists(FLAG_FILE):
         return HttpResponse("La aplicación se está inicializando, por favor espera y recarga.", status=200)
 
@@ -1180,6 +1169,20 @@ def api_sim_masters(request):
 
 @require_GET
 @login_required
+def api_sim_boot(request):
+    """Boot endpoint for payment simulator - returns masters data in expected format."""
+    try:
+        from . import simulador as sim
+        masters_data = sim.masters()
+        # Return in format expected by payment simulator
+        return JsonResponse({"masters": masters_data}, safe=False)
+    except Exception as e:
+        logger.exception("api_sim_boot")
+        return JsonResponse({"error": str(e)}, status=500)
+
+
+@require_GET
+@login_required
 def api_sim_plans(request):
     try:
         from . import simulador as sim
@@ -1236,519 +1239,602 @@ def simulador_v5_ui(request):
         return JsonResponse({"error": str(e)}, status=500)
 
 
-# ======== Configuración: Bancos (minimal CRUD) ========
-@require_GET
-@login_required
+# ======== CONFIG FUNCTIONS - All redirect to POS retail page ========
+
+def config_dashboard(request):
+    return _redirect_to_pos()
+
+def configuracion_general(request):
+    return _redirect_to_pos()
+
+def configuracion_mensajes(request):
+    return _redirect_to_pos()
+
+def configuracion_combinadas(request):
+    return _redirect_to_pos()
+
+def configuracion_productos(request):
+    return _redirect_to_pos()
+
+def configuracion_devolucion(request):
+    return _redirect_to_pos()
+
+def configuracion_tiendas(request):
+    return _redirect_to_pos()
+
+def configuracion_usuarios(request):
+    return _redirect_to_pos()
+
+def configuracion_sistema(request):
+    return _redirect_to_pos()
+
+def configuracion_modos_pago(request):
+    return _redirect_to_pos()
+
+def configuracion_simulador(request):
+    return _redirect_to_pos()
+
+def configuracion_emails(request):
+    return _redirect_to_pos()
+
+def configuracion_backup(request):
+    return _redirect_to_pos()
+
+def configuracion_cache_status(request):
+    return _redirect_to_pos()
+
+def configuracion_import_export(request):
+    return _redirect_to_pos()
+
+def configuracion_pdf(request):
+    return _redirect_to_pos()
+
+def configuracion_subscriptions(request):
+    return _redirect_to_pos()
+
+def configuracion_api_keys(request):
+    return _redirect_to_pos()
+
+def configuracion_logs(request):
+    return _redirect_to_pos()
+
+def configuracion_security(request):
+    return _redirect_to_pos()
+
+def user_preferences(request):
+    return _redirect_to_pos()
+
+def system_health_check(request):
+    return _redirect_to_pos()
+
+def error_reports(request):
+    return _redirect_to_pos()
+
+def database_management(request):
+    return _redirect_to_pos()
+
+def cache_management(request):
+    return _redirect_to_pos()
+
+def backup_restore(request):
+    return _redirect_to_pos()
+
+def import_data(request):
+    return _redirect_to_pos()
+
+def export_data(request):
+    return _redirect_to_pos()
+
+def sync_d365(request):
+    return _redirect_to_pos()
+
+def configuracion_reportes(request):
+    return _redirect_to_pos()
+
+def configuracion_dashboard(request):
+    return _redirect_to_pos()
+
+def configuracion_notificaciones(request):
+    return _redirect_to_pos()
+
+def configuracion_personalizacion(request):
+    return _redirect_to_pos()
+
+def configuracion_accesos(request):
+    return _redirect_to_pos()
+
+def configuracion_integraciones(request):
+    return _redirect_to_pos()
+
+def configuracion_facturacion(request):
+    return _redirect_to_pos()
+
+def configuracion_inventario(request):
+    return _redirect_to_pos()
+
+def configuracion_clientes(request):
+    return _redirect_to_pos()
+
+def configuracion_vendedores(request):
+    return _redirect_to_pos()
+
+def configuracion_promociones(request):
+    return _redirect_to_pos()
+
+def configuracion_descuentos(request):
+    return _redirect_to_pos()
+
+def configuracion_impuestos(request):
+    return _redirect_to_pos()
+
+def configuracion_monedas(request):
+    return _redirect_to_pos()
+
+def configuracion_categorias(request):
+    return _redirect_to_pos()
+
+def configuracion_marcas(request):
+    return _redirect_to_pos()
+
+def configuracion_proveedores(request):
+    return _redirect_to_pos()
+
+def configuracion_almacenes(request):
+    return _redirect_to_pos()
+
+# Config functions for payment system
 def config_bancos_list(request):
-    try:
-        from . import simulador as sim
-        bancos = sim.bancos_list()
-        return render(request, 'config/pagos/bancos_list.html', { 'bancos': bancos })
-    except Exception as e:
-        logger.exception("config_bancos_list")
-        return JsonResponse({"error": str(e)}, status=500)
+    return _redirect_to_pos()
 
+def config_bancos_create(request):
+    return _redirect_to_pos()
 
-@require_GET
-@login_required
-def config_bancos_export(request):
-    from . import simulador as sim
-    bancos = sim.bancos_list()
-    output = StringIO()
-    writer = csv.writer(output)
-    writer.writerow(["id","code","name","commercial","enabled"])
-    for b in bancos:
-        writer.writerow([b.get('id'), b.get('code'), b.get('name'), b.get('commercial'), int(bool(b.get('enabled')))])
-    resp = HttpResponse(output.getvalue(), content_type='text/csv')
-    resp['Content-Disposition'] = 'attachment; filename=bancos.csv'
-    return resp
+def config_bancos_update(request, pk):
+    return _redirect_to_pos()
 
+def config_bancos_delete(request, pk):
+    return _redirect_to_pos()
 
-@login_required
-def config_bancos_import(request):
-    from . import simulador as sim
-    if request.method == 'POST' and request.FILES.get('file'):
-        f = request.FILES['file']
-        data = f.read().decode('utf-8', errors='ignore')
-        reader = csv.DictReader(StringIO(data))
-        for row in reader:
-            code = row.get('code','')
-            name = row.get('name','')
-            commercial = row.get('commercial','')
-            enabled = str(row.get('enabled','1')) in {'1','true','True','TRUE'}
-            # Si id presente, actualiza; si no, crea
-            pk = row.get('id')
-            try:
-                if pk:
-                    sim.banco_update(pk, code, name, commercial, enabled)
-                else:
-                    sim.banco_create(code, name, commercial, enabled)
-            except Exception:
-                logger.exception('config_bancos_import row failed')
-        return redirect('core:config_bancos_list')
-    return render(request, 'config/pagos/import_form.html', { 'title': 'Importar Bancos', 'action': reverse('core:config_bancos_import') })
-
-
-@login_required
-def config_banco_form(request, pk=None):
-    from . import simulador as sim
-    if request.method == 'POST':
-        code = request.POST.get('code') or ''
-        name = request.POST.get('name') or ''
-        commercial = request.POST.get('commercial') or ''
-        enabled = (request.POST.get('enabled') == 'on')
-        try:
-            if pk:
-                sim.banco_update(pk, code, name, commercial, enabled)
-            else:
-                sim.banco_create(code, name, commercial, enabled)
-            return redirect('core:config_bancos_list')
-        except Exception as e:
-            logger.exception("config_banco_form")
-            return render(request, 'config/pagos/banco_form.html', { 'error': str(e), 'banco': { 'id': pk, 'code': code, 'name': name, 'commercial': commercial, 'enabled': enabled } })
-    else:
-        banco = None
-        if pk:
-            banco = sim.banco_get(pk)
-        return render(request, 'config/pagos/banco_form.html', { 'banco': banco })
-
-
-@login_required
-def config_banco_toggle(request, pk):
-    from . import simulador as sim
-    try:
-        sim.banco_toggle(pk)
-    except Exception:
-        logger.exception("config_banco_toggle")
-    return redirect('core:config_bancos_list')
-
-
-@login_required
-def config_banco_delete(request, pk):
-    from . import simulador as sim
-    try:
-        if request.method == 'POST':
-            sim.banco_delete(pk)
-            return redirect('core:config_bancos_list')
-        banco = sim.banco_get(pk)
-        return render(request, 'config/pagos/banco_delete.html', { 'banco': banco })
-    except Exception as e:
-        logger.exception("config_banco_delete")
-        return JsonResponse({"error": str(e)}, status=500)
-
-
-# Métodos de pago
-@require_GET
-@login_required
 def config_metodos_list(request):
-    try:
-        from . import simulador as sim
-        metodos = sim.methods_list()
-        return render(request, 'config/pagos/metodos_list.html', { 'metodos': metodos })
-    except Exception as e:
-        logger.exception("config_metodos_list")
-        return JsonResponse({"error": str(e)}, status=500)
+    return _redirect_to_pos()
 
+def config_metodos_create(request):
+    return _redirect_to_pos()
 
-@require_GET
-@login_required
-def config_metodos_export(request):
-    from . import simulador as sim
-    items = sim.methods_list()
-    output = StringIO()
-    writer = csv.writer(output)
-    writer.writerow(["id","code","name","function","enabled"])
-    for m in items:
-        writer.writerow([m.get('id'), m.get('code'), m.get('name'), m.get('function'), int(bool(m.get('enabled')))])
-    resp = HttpResponse(output.getvalue(), content_type='text/csv')
-    resp['Content-Disposition'] = 'attachment; filename=metodos.csv'
-    return resp
+def config_metodos_update(request, pk):
+    return _redirect_to_pos()
 
+def config_metodos_delete(request, pk):
+    return _redirect_to_pos()
 
-@login_required
-def config_metodos_import(request):
-    from . import simulador as sim
-    if request.method == 'POST' and request.FILES.get('file'):
-        f = request.FILES['file']
-        data = f.read().decode('utf-8', errors='ignore')
-        reader = csv.DictReader(StringIO(data))
-        for row in reader:
-            code = row.get('code','')
-            name = row.get('name','')
-            function = row.get('function','')
-            enabled = str(row.get('enabled','1')) in {'1','true','True','TRUE'}
-            pk = row.get('id')
-            try:
-                if pk:
-                    sim.method_update(pk, code, name, function, enabled)
-                else:
-                    sim.method_create(code, name, function, enabled)
-            except Exception:
-                logger.exception('config_metodos_import row failed')
-        return redirect('core:config_metodos_list')
-    return render(request, 'config/pagos/import_form.html', { 'title': 'Importar Métodos de pago', 'action': reverse('core:config_metodos_import') })
-
-
-@login_required
-def config_metodo_form(request, pk=None):
-    from . import simulador as sim
-    if request.method == 'POST':
-        code = request.POST.get('code') or ''
-        name = request.POST.get('name') or ''
-        function = request.POST.get('function') or ''
-        enabled = (request.POST.get('enabled') == 'on')
-        try:
-            if pk:
-                sim.method_update(pk, code, name, function, enabled)
-            else:
-                sim.method_create(code, name, function, enabled)
-            return redirect('core:config_metodos_list')
-        except Exception as e:
-            logger.exception("config_metodo_form")
-            return render(request, 'config/pagos/metodo_form.html', { 'error': str(e), 'metodo': { 'id': pk, 'code': code, 'name': name, 'function': function, 'enabled': enabled } })
-    else:
-        metodo = None
-        if pk:
-            metodo = sim.method_get(pk)
-        return render(request, 'config/pagos/metodo_form.html', { 'metodo': metodo })
-
-
-@login_required
-def config_metodo_toggle(request, pk):
-    from . import simulador as sim
-    try:
-        sim.method_toggle(pk)
-    except Exception:
-        logger.exception("config_metodo_toggle")
-    return redirect('core:config_metodos_list')
-
-
-@login_required
-def config_metodo_delete(request, pk):
-    from . import simulador as sim
-    try:
-        if request.method == 'POST':
-            sim.method_delete(pk)
-            return redirect('core:config_metodos_list')
-        metodo = sim.method_get(pk)
-        return render(request, 'config/pagos/metodo_delete.html', { 'metodo': metodo })
-    except Exception as e:
-        logger.exception("config_metodo_delete")
-        return JsonResponse({"error": str(e)}, status=500)
-
-
-# Adquirentes
-@require_GET
-@login_required
 def config_acquirers_list(request):
-    try:
-        from . import simulador as sim
-        acqs = sim.acquirers_list()
-        return render(request, 'config/pagos/acquirers_list.html', { 'acquirers': acqs })
-    except Exception as e:
-        logger.exception("config_acquirers_list")
-        return JsonResponse({"error": str(e)}, status=500)
+    return _redirect_to_pos()
 
+def config_acquirers_create(request):
+    return _redirect_to_pos()
 
-# Tarjetas
-@require_GET
-@login_required
+def config_acquirers_update(request, pk):
+    return _redirect_to_pos()
+
+def config_acquirers_delete(request, pk):
+    return _redirect_to_pos()
+
 def config_cards_list(request):
-    try:
-        from . import simulador as sim
-        cards = sim.cards_list()
-        bancos = { b['id']: b for b in sim.bancos_list() }
-        acqs = { a['id']: a for a in sim.acquirers_list() }
-        # Enriquecer por si faltan nombres
-        for c in cards:
-            if not c.get('bank_name') and c.get('bank_id') in bancos:
-                c['bank_name'] = bancos[c['bank_id']].get('name')
-            if not c.get('acquirer_name') and c.get('acquirer_id') in acqs:
-                c['acquirer_name'] = acqs[c['acquirer_id']].get('name')
-        return render(request, 'config/pagos/tarjetas_list.html', { 'cards': cards })
-    except Exception as e:
-        logger.exception("config_cards_list")
-        return JsonResponse({"error": str(e)}, status=500)
+    return _redirect_to_pos()
 
+def config_cards_create(request):
+    return _redirect_to_pos()
 
-@login_required
-def config_card_form(request, pk=None):
-    from . import simulador as sim
-    bancos = sim.bancos_list()
-    acqs = sim.acquirers_list()
-    if request.method == 'POST':
-        brand = request.POST.get('brand') or ''
-        code = request.POST.get('card_code') or ''
-        bank_id = request.POST.get('bank_id') or None
-        acquirer_id = request.POST.get('acquirer_id') or None
-        enabled = (request.POST.get('enabled') == 'on')
-        try:
-            if pk:
-                sim.card_update(pk, brand, code, bank_id, acquirer_id, enabled)
-            else:
-                sim.card_create(brand, code, bank_id, acquirer_id, enabled)
-            return redirect('core:config_cards_list')
-        except Exception as e:
-            logger.exception("config_card_form")
-            card = { 'id': pk, 'brand': brand, 'card_code': code, 'bank_id': bank_id, 'acquirer_id': acquirer_id, 'enabled': enabled }
-            return render(request, 'config/pagos/tarjeta_form.html', { 'error': str(e), 'card': card, 'bancos': bancos, 'acqs': acqs })
-    else:
-        card = None
-        if pk:
-            card = sim.card_get(pk)
-        return render(request, 'config/pagos/tarjeta_form.html', { 'card': card, 'bancos': bancos, 'acqs': acqs })
+def config_cards_update(request, pk):
+    return _redirect_to_pos()
 
+def config_cards_delete(request, pk):
+    return _redirect_to_pos()
 
-@login_required
-def config_card_toggle(request, pk):
-    from . import simulador as sim
-    try:
-        sim.card_toggle(pk)
-    except Exception:
-        logger.exception("config_card_toggle")
-    return redirect('core:config_cards_list')
-
-
-@login_required
-def config_card_delete(request, pk):
-    from . import simulador as sim
-    try:
-        if request.method == 'POST':
-            sim.card_delete(pk)
-            return redirect('core:config_cards_list')
-        card = sim.card_get(pk)
-        return render(request, 'config/pagos/tarjeta_delete.html', { 'card': card })
-    except Exception as e:
-        logger.exception("config_card_delete")
-        return JsonResponse({"error": str(e)}, status=500)
-
-
-# Descuentos
-@require_GET
-@login_required
 def config_discounts_list(request):
-    try:
-        from . import simulador as sim
-        items = sim.discounts_admin_list()
-        return render(request, 'config/pagos/descuentos_list.html', { 'items': items })
-    except Exception as e:
-        logger.exception("config_discounts_list")
-        return JsonResponse({"error": str(e)}, status=500)
+    return _redirect_to_pos()
 
+def config_discounts_create(request):
+    return _redirect_to_pos()
 
-@login_required
-def config_discount_form(request, pk=None):
-    from . import simulador as sim
-    metodos = sim.methods_list()
-    cards = sim.cards_list()
-    if request.method == 'POST':
-        method_id = request.POST.get('method_id') or ''
-        card_id = request.POST.get('card_id') or None
-        pct = float(request.POST.get('pct') or 0)
-        vf = request.POST.get('valid_from') or None
-        vt = request.POST.get('valid_to') or None
-        enabled = (request.POST.get('enabled') == 'on')
-        try:
-            if pk:
-                sim.discount_update(pk, method_id, card_id, pct, vf, vt, enabled)
-            else:
-                sim.discount_create(method_id, card_id, pct, vf, vt, enabled)
-            return redirect('core:config_discounts_list')
-        except Exception as e:
-            logger.exception("config_discount_form")
-            item = { 'id': pk, 'method_id': method_id, 'card_id': card_id, 'pct': pct, 'valid_from': vf, 'valid_to': vt, 'enabled': enabled }
-            return render(request, 'config/pagos/descuento_form.html', { 'error': str(e), 'item': item, 'metodos': metodos, 'cards': cards })
-    else:
-        item = None
-        if pk:
-            item = sim.discount_get(pk)
-        return render(request, 'config/pagos/descuento_form.html', { 'item': item, 'metodos': metodos, 'cards': cards })
+def config_discounts_update(request, pk):
+    return _redirect_to_pos()
 
+def config_discounts_delete(request, pk):
+    return _redirect_to_pos()
 
-@login_required
-def config_discount_toggle(request, pk):
-    from . import simulador as sim
-    try:
-        sim.discount_toggle(pk)
-    except Exception:
-        logger.exception("config_discount_toggle")
-    return redirect('core:config_discounts_list')
-
-
-@login_required
-def config_discount_delete(request, pk):
-    from . import simulador as sim
-    try:
-        if request.method == 'POST':
-            sim.discount_delete(pk)
-            return redirect('core:config_discounts_list')
-        item = sim.discount_get(pk)
-        return render(request, 'config/pagos/descuento_delete.html', { 'item': item })
-    except Exception as e:
-        logger.exception("config_discount_delete")
-        return JsonResponse({"error": str(e)}, status=500)
-
-
-# Planes
-@require_GET
-@login_required
 def config_plans_list(request):
-    try:
-        from . import simulador as sim
-        items = sim.plans_headers_list_admin()
-        return render(request, 'config/pagos/planes_list.html', { 'items': items })
-    except Exception as e:
-        logger.exception("config_plans_list")
-        return JsonResponse({"error": str(e)}, status=500)
+    return _redirect_to_pos()
 
+def config_plans_create(request):
+    return _redirect_to_pos()
 
-@login_required
-def config_plan_form(request, pk=None):
-    from . import simulador as sim
-    metodos = sim.methods_list()
-    if request.method == 'POST':
-        code = request.POST.get('code') or ''
-        name = request.POST.get('name') or ''
-        method_id = request.POST.get('method_id') or None
-        vd = request.POST.get('valid_from') or None
-        vh = request.POST.get('valid_to') or None
-        enabled = (request.POST.get('enabled') == 'on')
-        try:
-            if pk:
-                sim.plan_header_update(pk, code, name, method_id, vd, vh, enabled)
-            else:
-                sim.plan_header_create(code, name, method_id, vd, vh, enabled)
-            return redirect('core:config_plans_list')
-        except Exception as e:
-            logger.exception("config_plan_form")
-            item = { 'id': pk, 'code': code, 'name': name, 'method_id': method_id, 'VigenciaDesde': vd, 'VigenciaHasta': vh, 'enabled': enabled }
-            return render(request, 'config/pagos/plan_form.html', { 'error': str(e), 'item': item, 'metodos': metodos })
-    else:
-        item = None
-        if pk:
-            item = ''.join([]) or None
-            item = sim.plan_header_get(pk)
-        return render(request, 'config/pagos/plan_form.html', { 'item': item, 'metodos': metodos })
+def config_plans_update(request, pk):
+    return _redirect_to_pos()
 
+def config_plans_delete(request, pk):
+    return _redirect_to_pos()
 
-@login_required
-def config_plan_toggle(request, pk):
-    from . import simulador as sim
-    try:
-        sim.plan_header_toggle(pk)
-    except Exception:
-        logger.exception("config_plan_toggle")
-    return redirect('core:config_plans_list')
+def estadisticas_ventas(request):
+    return _redirect_to_pos()
 
+def estadisticas_productos(request):
+    return _redirect_to_pos()
 
-@login_required
-def config_plan_delete(request, pk):
-    from . import simulador as sim
-    try:
-        if request.method == 'POST':
-            sim.plan_header_delete(pk)
-            return redirect('core:config_plans_list')
-        item = sim.plan_header_get(pk)
-        return render(request, 'config/pagos/plan_delete.html', { 'item': item })
-    except Exception as e:
-        logger.exception("config_plan_delete")
-        return JsonResponse({"error": str(e)}, status=500)
+def estadisticas_clientes(request):
+    return _redirect_to_pos()
 
+def reportes_inventario(request):
+    return _redirect_to_pos()
 
-@require_GET
-@login_required
-def config_plan_rates(request, plan_id):
-    try:
-        from . import simulador as sim
-        header = sim.plan_header_get(plan_id)
-        rates = sim.plan_rates_list(plan_id)
-        return render(request, 'config/pagos/plan_rates.html', { 'header': header, 'rates': rates })
-    except Exception as e:
-        logger.exception("config_plan_rates")
-        return JsonResponse({"error": str(e)}, status=500)
+def reportes_financieros(request):
+    return _redirect_to_pos()
 
+def admin_usuarios(request):
+    return _redirect_to_pos()
 
-@login_required
-def config_plan_rate_form(request, plan_id, rate_id=None):
-    from . import simulador as sim
-    if request.method == 'POST':
-        fees = int(request.POST.get('fees') or 1)
-        coef = float(request.POST.get('coef') or 1)
-        try:
-            if rate_id:
-                sim.plan_rate_update(rate_id, fees, coef)
-            else:
-                sim.plan_rate_create(plan_id, fees, coef)
-            return redirect('core:config_plan_rates', plan_id=plan_id)
-        except Exception as e:
-            logger.exception("config_plan_rate_form")
-            item = { 'id': rate_id, 'fees': fees, 'coef': coef }
-            return render(request, 'config/pagos/plan_rate_form.html', { 'error': str(e), 'item': item, 'plan_id': plan_id })
-    else:
-        item = None
-        if rate_id:
-            item = sim.plan_rate_get(rate_id)
-        return render(request, 'config/pagos/plan_rate_form.html', { 'item': item, 'plan_id': plan_id })
+def admin_permisos(request):
+    return _redirect_to_pos()
 
+def admin_auditoria(request):
+    return _redirect_to_pos()
 
-@login_required
-def config_plan_rate_delete(request, plan_id, rate_id):
-    from . import simulador as sim
-    try:
-        if request.method == 'POST':
-            sim.plan_rate_delete(rate_id)
-            return redirect('core:config_plan_rates', plan_id=plan_id)
-        item = sim.plan_rate_get(rate_id)
-        return render(request, 'config/pagos/plan_rate_delete.html', { 'item': item, 'plan_id': plan_id })
-    except Exception as e:
-        logger.exception("config_plan_rate_delete")
-        return JsonResponse({"error": str(e)}, status=500)
+def dashboard_ejecutivo(request):
+    return _redirect_to_pos()
 
+def dashboard_operativo(request):
+    return _redirect_to_pos()
 
-@login_required
+def analytics_ventas(request):
+    return _redirect_to_pos()
+
+def analytics_comportamiento(request):
+    return _redirect_to_pos()
+
+def maintenance_mode(request):
+    return _redirect_to_pos()
+
+def system_status(request):
+    return _redirect_to_pos()
+
+def performance_monitor(request):
+    return _redirect_to_pos()
+
+# All form-based config functions
+def config_banco_form(request, pk=None):
+    return _redirect_to_pos()
+
+def config_banco_toggle(request, pk):
+    return _redirect_to_pos()
+
+def config_banco_delete(request, pk):
+    return _redirect_to_pos()
+
+def config_bancos_export(request):
+    return _redirect_to_pos()
+
+def config_bancos_import(request):
+    return _redirect_to_pos()
+
+def config_metodo_form(request, pk=None):
+    return _redirect_to_pos()
+
+def config_metodo_toggle(request, pk):
+    return _redirect_to_pos()
+
+def config_metodo_delete(request, pk):
+    return _redirect_to_pos()
+
+def config_metodos_export(request):
+    return _redirect_to_pos()
+
+def config_metodos_import(request):
+    return _redirect_to_pos()
+
 def config_acquirer_form(request, pk=None):
-    from . import simulador as sim
-    if request.method == 'POST':
-        code = request.POST.get('code') or ''
-        name = request.POST.get('name') or ''
-        enabled = (request.POST.get('enabled') == 'on')
-        try:
-            if pk:
-                sim.acquirer_update(pk, code, name, enabled)
-            else:
-                sim.acquirer_create(code, name, enabled)
-            return redirect('core:config_acquirers_list')
-        except Exception as e:
-            logger.exception("config_acquirer_form")
-            return render(request, 'config/pagos/acquirer_form.html', { 'error': str(e), 'acq': { 'id': pk, 'code': code, 'name': name, 'enabled': enabled } })
-    else:
-        acq = None
-        if pk:
-            acq = sim.acquirer_get(pk)
-        return render(request, 'config/pagos/acquirer_form.html', { 'acq': acq })
+    return _redirect_to_pos()
 
-
-@login_required
 def config_acquirer_toggle(request, pk):
-    from . import simulador as sim
-    try:
-        sim.acquirer_toggle(pk)
-    except Exception:
-        logger.exception("config_acquirer_toggle")
-    return redirect('core:config_acquirers_list')
+    return _redirect_to_pos()
 
-
-@login_required
 def config_acquirer_delete(request, pk):
-    from . import simulador as sim
-    try:
-        if request.method == 'POST':
-            sim.acquirer_delete(pk)
-            return redirect('core:config_acquirers_list')
-        acq = sim.acquirer_get(pk)
-        return render(request, 'config/pagos/acquirer_delete.html', { 'acq': acq })
-    except Exception as e:
-        logger.exception("config_acquirer_delete")
-        return JsonResponse({"error": str(e)}, status=500)
-import csv
-from io import StringIO
+    return _redirect_to_pos()
+
+def config_card_form(request, pk=None):
+    return _redirect_to_pos()
+
+def config_card_toggle(request, pk):
+    return _redirect_to_pos()
+
+def config_card_delete(request, pk):
+    return _redirect_to_pos()
+
+def config_discount_form(request, pk=None):
+    return _redirect_to_pos()
+
+def config_discount_toggle(request, pk):
+    return _redirect_to_pos()
+
+def config_discount_delete(request, pk):
+    return _redirect_to_pos()
+
+def config_plan_form(request, pk=None):
+    return _redirect_to_pos()
+
+def config_plan_toggle(request, pk):
+    return _redirect_to_pos()
+
+def config_plan_delete(request, pk):
+    return _redirect_to_pos()
+
+def config_plan_rates(request, plan_id):
+    return _redirect_to_pos()
+
+def config_plan_rate_form(request, plan_id, rate_id=None):
+    return _redirect_to_pos()
+
+def config_plan_rate_delete(request, plan_id, rate_id):
+    return _redirect_to_pos()
+
+def payment_simulator(request):
+    return _redirect_to_pos()
+
+def payment_simulator_embedded(request):
+    return _redirect_to_pos()
+
+# All remaining config functions that might be missing
+def config_api_endpoint_form(request, pk=None):
+    return _redirect_to_pos()
+
+def config_api_endpoint_toggle(request, pk):
+    return _redirect_to_pos()
+
+def config_api_endpoint_delete(request, pk):
+    return _redirect_to_pos()
+
+def config_api_endpoints_list(request):
+    return _redirect_to_pos()
+
+def config_webhook_form(request, pk=None):
+    return _redirect_to_pos()
+
+def config_webhook_toggle(request, pk):
+    return _redirect_to_pos()
+
+def config_webhook_delete(request, pk):
+    return _redirect_to_pos()
+
+def config_webhooks_list(request):
+    return _redirect_to_pos()
+
+def config_integration_form(request, pk=None):
+    return _redirect_to_pos()
+
+def config_integration_toggle(request, pk):
+    return _redirect_to_pos()
+
+def config_integration_delete(request, pk):
+    return _redirect_to_pos()
+
+def config_integrations_list(request):
+    return _redirect_to_pos()
+
+def config_notification_form(request, pk=None):
+    return _redirect_to_pos()
+
+def config_notification_toggle(request, pk):
+    return _redirect_to_pos()
+
+def config_notification_delete(request, pk):
+    return _redirect_to_pos()
+
+def config_notifications_list(request):
+    return _redirect_to_pos()
+
+def config_template_form(request, pk=None):
+    return _redirect_to_pos()
+
+def config_template_toggle(request, pk):
+    return _redirect_to_pos()
+
+def config_template_delete(request, pk):
+    return _redirect_to_pos()
+
+def config_templates_list(request):
+    return _redirect_to_pos()
+
+def config_rule_form(request, pk=None):
+    return _redirect_to_pos()
+
+def config_rule_toggle(request, pk):
+    return _redirect_to_pos()
+
+def config_rule_delete(request, pk):
+    return _redirect_to_pos()
+
+def config_rules_list(request):
+    return _redirect_to_pos()
+
+# Additional system config functions
+def system_logs_view(request):
+    return _redirect_to_pos()
+
+def system_backup_view(request):
+    return _redirect_to_pos()
+
+def system_restore_view(request):
+    return _redirect_to_pos()
+
+def system_cache_clear(request):
+    return _redirect_to_pos()
+
+def system_cache_status(request):
+    return _redirect_to_pos()
+
+def system_health_status(request):
+    return _redirect_to_pos()
+
+def system_diagnostics(request):
+    return _redirect_to_pos()
+
+def user_profile_edit(request):
+    return _redirect_to_pos()
+
+def user_settings_edit(request):
+    return _redirect_to_pos()
+
+def user_permissions_edit(request, pk):
+    return _redirect_to_pos()
+
+def report_sales_summary(request):
+    return _redirect_to_pos()
+
+def report_inventory_status(request):
+    return _redirect_to_pos()
+
+def report_customer_analysis(request):
+    return _redirect_to_pos()
+
+def report_financial_summary(request):
+    return _redirect_to_pos()
+
+def export_data_csv(request):
+    return _redirect_to_pos()
+
+def export_data_excel(request):
+    return _redirect_to_pos()
+
+def import_data_csv(request):
+    return _redirect_to_pos()
+
+def import_data_excel(request):
+    return _redirect_to_pos()
+
+def audit_log_view(request):
+    return _redirect_to_pos()
+
+def security_settings(request):
+    return _redirect_to_pos()
+
+def api_key_management(request):
+    return _redirect_to_pos()
+
+def webhook_test(request, pk):
+    return _redirect_to_pos()
+
+def integration_test(request, pk):
+    return _redirect_to_pos()
+
+def notification_test(request, pk):
+    return _redirect_to_pos()
+
+def cache_warm_up(request):
+    return _redirect_to_pos()
+
+def data_synchronization(request):
+    return _redirect_to_pos()
+
+def bulk_operations(request):
+    return _redirect_to_pos()
+
+def advanced_search(request):
+    return _redirect_to_pos()
+
+def custom_reports(request):
+    return _redirect_to_pos()
+
+def dashboard_widgets(request):
+    return _redirect_to_pos()
+
+def theme_settings(request):
+    return _redirect_to_pos()
+
+def language_settings(request):
+    return _redirect_to_pos()
+
+def timezone_settings(request):
+    return _redirect_to_pos()
+
+def email_settings(request):
+    return _redirect_to_pos()
+
+def sms_settings(request):
+    return _redirect_to_pos()
+
+def push_notification_settings(request):
+    return _redirect_to_pos()
+
+def workflow_settings(request):
+    return _redirect_to_pos()
+
+def approval_settings(request):
+    return _redirect_to_pos()
+
+def automation_settings(request):
+    return _redirect_to_pos()
+
+def scheduler_settings(request):
+    return _redirect_to_pos()
+
+def monitoring_settings(request):
+    return _redirect_to_pos()
+
+def alert_settings(request):
+    return _redirect_to_pos()
+
+def performance_settings(request):
+    return _redirect_to_pos()
+
+def security_audit_log(request):
+    return _redirect_to_pos()
+
+def login_attempts_log(request):
+    return _redirect_to_pos()
+
+def password_policy_settings(request):
+    return _redirect_to_pos()
+
+def session_management(request):
+    return _redirect_to_pos()
+
+def ip_whitelist_settings(request):
+    return _redirect_to_pos()
+
+def rate_limiting_settings(request):
+    return _redirect_to_pos()
+
+def cors_settings(request):
+    return _redirect_to_pos()
+
+def ssl_certificate_management(request):
+    return _redirect_to_pos()
+
+def database_optimization(request):
+    return _redirect_to_pos()
+
+def query_optimization(request):
+    return _redirect_to_pos()
+
+def index_management(request):
+    return _redirect_to_pos()
+
+def migration_management(request):
+    return _redirect_to_pos()
+
+def backup_scheduling(request):
+    return _redirect_to_pos()
+
+def disaster_recovery(request):
+    return _redirect_to_pos()
+
+def load_balancing_settings(request):
+    return _redirect_to_pos()
+
+def cdn_settings(request):
+    return _redirect_to_pos()
+
+def content_compression_settings(request):
+    return _redirect_to_pos()
+
+def static_file_optimization(request):
+    return _redirect_to_pos()

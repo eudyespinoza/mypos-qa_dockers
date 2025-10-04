@@ -52,6 +52,10 @@ const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 
 const INVOICES_API_URL = 'https://invoice-qa.familiabercomat.com/v1/invoices';
 
+// Variables globales para persistencia remota
+let saveTimer = null;
+let currentUserEmail = null;
+
 // Normalización ligera (acentos/caso)
 function normalizeText(text = "") {
   try { return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase(); }
@@ -378,6 +382,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById('stockPos')?.addEventListener('change', (e)=>{ state.filtros.stockPos = e.target.checked; renderCatalogo(); });
   document.getElementById('stockZero')?.addEventListener('change', (e)=>{ state.filtros.stockZero = e.target.checked; renderCatalogo(); });
   document.getElementById('stockNeg')?.addEventListener('change', (e)=>{ state.filtros.stockNeg = e.target.checked; renderCatalogo(); });
+  // Track last trigger for quantity modal to ensure data is set reliably
+  let __lastQtyTrigger = null;
+
   document.getElementById('storeFilterRetail')?.addEventListener('change', async (e)=>{
     state.filtros.store = e.target.value;
     try { await fetch('/api/update_last_store', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ store_id: state.filtros.store }) }); } catch {}
@@ -403,6 +410,31 @@ document.addEventListener("DOMContentLoaded", async () => {
   renderCatalogo();
   // Alinear precios del carrito con productos cargados (por si vienen de remoto/otra vista)
   try { updateCartPricesRetail(); } catch(_) { renderCarrito(); }
+
+  // Ensure quantity modal gets populated even if Bootstrap opens it before click handlers run
+  try {
+    const qtyModal = document.getElementById('quantityModalRetail');
+    if (qtyModal) {
+      qtyModal.addEventListener('show.bs.modal', (ev) => {
+        try {
+          const trigger = (ev && ev.relatedTarget) || __lastQtyTrigger;
+          // Resolver productId desde: modal.dataset -> trigger.dataset -> DOM ancestors -> estado actual
+          let pid = qtyModal?.dataset?.productId || trigger?.dataset?.id ||
+                    trigger?.closest?.('.card-product')?.getAttribute('data-product-id') ||
+                    trigger?.closest?.('.catalog-list-item')?.getAttribute('data-product-id') || '';
+          if (!pid && currentProductToAdd?.id) pid = currentProductToAdd.id;
+          const prod = pid ? getProductById(pid) : null;
+          // Preparar campos si están vacíos o si no hay currentProductToAdd
+          const nameEl = qtyModal.querySelector('#quantityModalProductNameRetail');
+          const needs = !nameEl || !nameEl.textContent || !nameEl.textContent.trim();
+          if (needs || !currentProductToAdd) {
+            const fakeBtn = trigger || { dataset: { id: pid } };
+            prepareQuantityModalFromButton(fakeBtn, prod || null);
+          }
+        } catch(_){}
+      });
+    }
+  } catch(_){ }
 
   // ========================== Fallback Bootstrap Modals ==========================
   // Si Bootstrap JS no cargó (CDN bloqueado), proveer una apertura/cierre básica de modales
@@ -473,7 +505,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (!sel || !sel.startsWith('#')) return;
         // Preparar preventivamente cantidad si corresponde
         if (sel === '#quantityModalRetail') {
-          try { const btn = trigger; prepareQuantityModalFromButton(btn, null); } catch(_){}
+          try {
+            const btn = trigger; __lastQtyTrigger = btn;
+            // Resolver productId y abrir con método centralizado
+            const pid = btn?.dataset?.id || btn?.closest?.('.card-product')?.getAttribute('data-product-id') || btn?.closest?.('.catalog-list-item')?.getAttribute('data-product-id') || '';
+            if (pid && openQuantityModalByProductId(pid)) return;
+            // Fallback
+            try { const m = document.getElementById('quantityModalRetail'); if (m && btn?.dataset?.id) m.dataset.productId = String(btn.dataset.id); } catch(_){ }
+            prepareQuantityModalFromButton(btn, null);
+          } catch(_){}
         }
         // Abrir modal (Bootstrap o fallback). Permitimos que Bootstrap también actúe; es idempotente.
         openModalById(sel.slice(1));
@@ -627,7 +667,7 @@ async function handleScanResultRetail(raw) {
       try {
         const fakeBtn = { dataset: { id: toAdd.id, name: toAdd.nombre, precio: toAdd.precio, multiplo: toAdd.multiplo, unidad: toAdd.unidad, iva: toAdd.iva } };
         prepareQuantityModalFromButton(fakeBtn, toAdd);
-        if (window.openModalById) window.openModalById('quantityModalRetail');
+        if (window.openModalById) window.openModalById('quantityModalRetail')
       } catch(__){}
     }
   } catch (e) {
@@ -1554,9 +1594,10 @@ function buildProductCardItem(p, isSelected) {
   const addBtn = wrapper.querySelector('.btn-add');
   addBtn.addEventListener('click', (ev) => {
     ev.stopPropagation();
-    try { prepareQuantityModalFromButton(addBtn, p); } catch(_) {}
-    try { if (window.openModalById) window.openModalById('quantityModalRetail'); } catch(_) {}
-  });
+    try { __lastQtyTrigger = addBtn; } catch(_) {}
+    try { const m = document.getElementById('quantityModalRetail'); if (m) m.dataset.productId = String(p.id); } catch(_) {}
+    if (!openQuantityModalByProductId(p.id)) { try { prepareQuantityModalFromButton(addBtn, p); } catch(_) {} }
+      });
   const stockBtn = wrapper.querySelector('.btn-stock');
   stockBtn.addEventListener('click', (ev) => {
     ev.stopPropagation();
@@ -1627,9 +1668,10 @@ function buildProductListItem(p, isSelected) {
   const addBtn = item.querySelector('.btn-add');
   addBtn.addEventListener('click', (ev) => {
     ev.stopPropagation();
-    try { prepareQuantityModalFromButton(addBtn, p); } catch(_) {}
-    try { if (window.openModalById) window.openModalById('quantityModalRetail'); } catch(_) {}
-  });
+    try { __lastQtyTrigger = addBtn; } catch(_) {}
+    try { const m = document.getElementById('quantityModalRetail'); if (m) m.dataset.productId = String(p.id); } catch(_) {}
+    if (!openQuantityModalByProductId(p.id)) { try { prepareQuantityModalFromButton(addBtn, p); } catch(_) {} }
+      });
   const stockBtn = item.querySelector('.btn-stock');
   stockBtn.addEventListener('click', (ev) => {
     ev.stopPropagation();
@@ -1645,11 +1687,25 @@ function buildProductListItem(p, isSelected) {
   });
   return item;
 }
+
 function getProductById(id) {
   const key = String(id);
   return (state.productos || []).find(p => String(p.id) === key);
 }
 
+function openQuantityModalByProductId(productId){
+  const prod = getProductById(productId);
+  if (!prod) return false;
+  const payload = {
+    id: prod.id,
+    nombre: prod.nombre,
+    precio: Number(prod.precio || 0),
+    multiplo: Number(prod.multiplo || 1),
+    unidad: prod.unidad || 'Un',
+    iva: Number(prod.iva || 21)
+  };
+  try { showQuantityModalRetail(payload); return true; } catch(_) { return false; }
+}
 function openMultiQuantityModal() {
   pruneSelectedProducts();
   const listEl = document.getElementById('multiQuantityList');
@@ -2247,7 +2303,7 @@ try{
         try {
           var fakeBtn = { dataset: { id: toAdd.id, name: toAdd.nombre, precio: toAdd.precio, multiplo: toAdd.multiplo, unidad: toAdd.unidad, iva: toAdd.iva } };
           prepareQuantityModalFromButton(fakeBtn, toAdd);
-          if (window.openModalById) window.openModalById('quantityModalRetail');
+          if (window.openModalById) window.openModalById('quantityModalRetail')
         } catch(___){ }
       }
     };
@@ -2707,6 +2763,7 @@ function parseMoneyString(s){
 // ========================== Carrito: modal cantidad ==========================
 let currentProductToAdd = null;
 function showQuantityModalRetail(p){
+  const modal = document.getElementById('quantityModalRetail'); if (!modal) return;
   currentProductToAdd = {
     id: p.id,
     nombre: p.nombre,
@@ -2715,25 +2772,25 @@ function showQuantityModalRetail(p){
     unidad: p.unidad || 'Un',
     iva: p.iva || 21
   };
-  document.getElementById('quantityModalProductNameRetail').textContent = p.nombre;
-  document.getElementById('quantityModalProductPriceRetail').textContent = money(currentProductToAdd.precio);
-  const input = document.getElementById('quantityInputRetail');
+  modal.querySelector('#quantityModalProductNameRetail').textContent = p.nombre;
+  modal.querySelector('#quantityModalProductPriceRetail').textContent = money(currentProductToAdd.precio);
+  const input = modal.querySelector('#quantityInputRetail');
   {
     const vc = validarCantidadRetail(currentProductToAdd.multiplo, currentProductToAdd.multiplo);
     input.value = isUnidadM2(currentProductToAdd.unidad) ? Number(vc).toFixed(2) : vc;
   }
   input.min = currentProductToAdd.multiplo;
   input.step = String(Number(currentProductToAdd.multiplo||1).toFixed(2));
-  document.getElementById('quantityModalUnitMeasureRetail').textContent = currentProductToAdd.unidad;
-  document.getElementById('quantityModalCajasRetail').textContent = calcCajasRetail(Number(input.value), currentProductToAdd.multiplo, currentProductToAdd.unidad);
+  modal.querySelector('#quantityModalUnitMeasureRetail').textContent = currentProductToAdd.unidad;
+  modal.querySelector('#quantityModalCajasRetail').textContent = calcCajasRetail(Number(input.value), currentProductToAdd.multiplo, currentProductToAdd.unidad);
   updateTotalRetail();
   {
-    const el = document.getElementById('quantityModalRetail');
+    const el = modal;
     if (el) {
       try {
         if (window.bootstrap && window.bootstrap.Modal) {
-          const modal = window.bootstrap.Modal.getOrCreateInstance(el);
-          modal.show();
+          const modalInstance = window.bootstrap.Modal.getOrCreateInstance(el);
+          modalInstance.show();
         } else if (window.__modalShowFallback) {
           window.__modalShowFallback(el);
         } else {
@@ -2746,26 +2803,33 @@ function showQuantityModalRetail(p){
 
 
 function prepareQuantityModalFromButton(btn, p){
+  const modal = document.getElementById('quantityModalRetail'); if (!modal) return;
   try{
     const data = btn && btn.dataset ? btn.dataset : {};
     const item = p || {};
-    const id = item.id || data.id;
-    const nombre = item.nombre || data.name || '';
-    const precioRaw = (item.precio ?? data.precio) ?? 0;
+    // Fallbacks para detectar ID desde el DOM
+    const domCard = btn?.closest('.card-product');
+    const domList = btn?.closest('.catalog-list-item');
+    const idFromDom = domCard?.getAttribute('data-product-id') || domList?.getAttribute('data-product-id');
+    const id = item.id || data.id || idFromDom || '';
+    // Intentar completar datos faltantes desde el catálogo cargado
+    const lookup = (state && Array.isArray(state.productos)) ? state.productos.find(x => String(x.id) === String(id)) : null;
+    const nombre = item.nombre || data.name || lookup?.nombre || '';
+    const precioRaw = (item.precio ?? data.precio ?? lookup?.precio ?? 0);
     const precio = Number(isNaN(precioRaw) ? parseMoneyString(precioRaw) : precioRaw) || 0;
-    const multiplo = Number((item.multiplo ?? data.multiplo) ?? 1) || 1;
-    const unidad = item.unidad || data.unidad || 'Un';
-    const iva = Number((item.iva ?? data.iva) ?? 21) || 21;
+    const multiplo = Number((item.multiplo ?? data.multiplo ?? lookup?.multiplo ?? 1)) || 1;
+    const unidad = item.unidad || data.unidad || lookup?.unidad || 'Un';
+    const iva = Number((item.iva ?? data.iva ?? lookup?.iva ?? 21)) || 21;
     currentProductToAdd = { id, nombre, precio, multiplo, unidad, iva };
-    document.getElementById('quantityModalProductNameRetail').textContent = nombre;
-    document.getElementById('quantityModalProductPriceRetail').textContent = money(precio);
-    const input = document.getElementById('quantityInputRetail');
+    modal.querySelector('#quantityModalProductNameRetail').textContent = nombre;
+    modal.querySelector('#quantityModalProductPriceRetail').textContent = money(precio);
+    const input = modal.querySelector('#quantityInputRetail');
     const vc = validarCantidadRetail(multiplo, multiplo);
     input.value = isUnidadM2(unidad) ? Number(vc).toFixed(2) : vc;
     input.min = multiplo;
     input.step = String(Number(multiplo).toFixed(2));
-    document.getElementById('quantityModalUnitMeasureRetail').textContent = unidad;
-    document.getElementById('quantityModalCajasRetail').textContent = calcCajasRetail(Number(input.value), multiplo, unidad);
+    modal.querySelector('#quantityModalUnitMeasureRetail').textContent = unidad;
+    modal.querySelector('#quantityModalCajasRetail').textContent = calcCajasRetail(Number(input.value), multiplo, unidad);
     updateTotalRetail();
   } catch(_){ }
 }function calcCajasRetail(cantidad, multiplo, unidad){
@@ -2780,22 +2844,37 @@ document.getElementById('btnQtyAddRetail')?.addEventListener('click', addToCartC
 
 function adjustQuantityRetail(delta){
   if (!currentProductToAdd) return;
-  const input = document.getElementById('quantityInputRetail');
+  const modalEl = document.getElementById('quantityModalRetail');
+  const input = modalEl.querySelector('#quantityInputRetail');
   let qty = Number(input.value)||currentProductToAdd.multiplo;
   qty += delta * currentProductToAdd.multiplo;
   if (qty < currentProductToAdd.multiplo) qty = currentProductToAdd.multiplo;
   qty = validarCantidadRetail(currentProductToAdd.multiplo, qty);
   input.value = isUnidadM2(currentProductToAdd.unidad) ? Number(qty).toFixed(2) : qty;
-  document.getElementById('quantityModalCajasRetail').textContent = calcCajasRetail(qty, currentProductToAdd.multiplo, currentProductToAdd.unidad);
+  modalEl.querySelector('#quantityModalCajasRetail').textContent = calcCajasRetail(qty, currentProductToAdd.multiplo, currentProductToAdd.unidad);
   updateTotalRetail();
 }
 
 function updateTotalRetail(){
   if (!currentProductToAdd) return;
-  const qty = Number(document.getElementById('quantityInputRetail').value)||currentProductToAdd.multiplo;
+  const modalEl = document.getElementById('quantityModalRetail');
+  const qty = Number(modalEl.querySelector('#quantityInputRetail').value)||currentProductToAdd.multiplo;
   const total = currentProductToAdd.precio * qty;
   document.getElementById('quantityModalTotalRetail').textContent = money(total);
 }
+
+// Keep total and equivalence in sync when user types
+try {
+  document.getElementById('quantityInputRetail')?.addEventListener('input', () => {
+    try {
+      updateTotalRetail();
+      document.getElementById('quantityModalCajasRetail').textContent =
+        calcCajasRetail(Number(document.getElementById('quantityInputRetail').value),
+                        currentProductToAdd?.multiplo || 1,
+                        currentProductToAdd?.unidad || 'Un');
+    } catch(_){ }
+  });
+} catch(_){ }
 
 function addOrUpdateCartItem(product, qty) {
   if (!product || product.id == null) return;
@@ -2827,7 +2906,8 @@ function addOrUpdateCartItem(product, qty) {
 
 function addToCartConfirmedRetail(){
   if (!currentProductToAdd) return;
-  const raw = Number(document.getElementById('quantityInputRetail').value)||currentProductToAdd.multiplo;
+  const modalEl = document.getElementById('quantityModalRetail');
+  const raw = Number(modalEl.querySelector('#quantityInputRetail').value)||currentProductToAdd.multiplo;
   const qty = validarCantidadRetail(currentProductToAdd.multiplo, raw);
   addOrUpdateCartItem(currentProductToAdd, qty);
   renderCarrito();
@@ -2835,7 +2915,7 @@ function addToCartConfirmedRetail(){
   saveCartRemote();
   // Cerrar el modal de cantidad de forma robusta (con o sin Bootstrap)
   try {
-    const el = document.getElementById('quantityModalRetail');
+    const el = modalEl;
     if (el) {
       if (window.bootstrap && window.bootstrap.Modal) {
         window.bootstrap.Modal.getOrCreateInstance(el).hide();
@@ -2851,7 +2931,7 @@ function addToCartConfirmedRetail(){
     }
   } catch(_){
     try {
-      const el = document.getElementById('quantityModalRetail');
+      const el = modalEl;
       if (el) { el.classList.remove('show'); el.style.display = 'none'; }
     } catch(__){}
   }
@@ -2953,7 +3033,6 @@ async function loadRemoteCart(){
   }catch(e){ console.warn('No se pudo cargar carrito remoto', e); }
 }
 
-let saveTimer = null;
 function saveCartRemote(){
   if(!currentUserEmail) return;
   clearTimeout(saveTimer);
@@ -4267,4 +4346,13 @@ window.addEventListener('message', (event) => {
 
 // Cerrar bloque principal de inicialización (DOMContentLoaded)
 });
+
+
+
+
+
+
+
+
+
 
