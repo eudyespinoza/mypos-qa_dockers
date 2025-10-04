@@ -16,21 +16,77 @@
   <!-- Leaflet (mapa, para agregar dirección con geolocalización) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <style>
-    /* Alinear el encabezado del modal de cliente con el tema general (no azul) */
-    #clientSearchModal .modal-header { background-color: var(--bs-body-bg) !important; color: var(--bs-body-color) !important; }
-    /* Blur suave en backdrop de todos los modales */
-    .modal-backdrop.show {
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      background-color: rgba(0,0,0,0.35);
+    /* Estilos específicos para modales del POS */
+    #clientSearchModal .modal-header { 
+      background: linear-gradient(135deg, 
+        rgba(223,2,9,0.05) 0%, 
+        rgba(233,30,99,0.03) 100%) !important; 
+      color: var(--bs-body-color) !important; 
+      border-bottom: 1px solid var(--bs-border-color-translucent) !important;
+    }
+    
+    /* Aplicar animaciones a modales */
+    .modal.fade .modal-dialog {
+      transform: scale(0.8) translateY(-20px);
+      transition: all 0.3s ease-out;
+    }
+    
+    .modal.show .modal-dialog {
+      transform: scale(1) translateY(0);
+    }
+    
+    /* Animación para offcanvas */
+    .offcanvas {
+      transition: transform 0.4s ease-out;
+    }
+    
+    /* Mejoras específicas para el carrito offcanvas */
+    #offCarrito .offcanvas-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(20px);
+    }
+    
+    /* Estilo para elementos del carrito */
+    #offCarrito .list-group-item {
+      background: var(--bs-card-bg);
+      border: 1px solid var(--bs-border-color-translucent);
+      border-radius: var(--bs-border-radius);
+      margin-bottom: var(--spacing-sm);
+      transition: all var(--transition-base);
+    }
+    
+    #offCarrito .list-group-item:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    
+    /* Botones de cantidad en el carrito */
+    #offCarrito .btn-outline-secondary {
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: all var(--transition-base);
+    }
+    
+    #offCarrito .btn-outline-secondary:hover {
+      background: var(--brand-primary);
+      border-color: var(--brand-primary);
+      color: white;
+      transform: scale(1.1);
     }
 
     /* Botón flotante de WhatsApp (local al POS) */
     button.whatsapp-btn#whatsappBtn {
       position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background-color: #25D366 !important;
+      bottom: var(--spacing-lg);
+      right: var(--spacing-lg);
+      background: linear-gradient(135deg, #25D366 0%, #128C7E 100%) !important;
       color: #fff !important;
       border: none;
       border-radius: 50%;
@@ -40,10 +96,16 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 8px 24px rgba(37,211,102,0.3);
       z-index: 1600;
+      transition: all var(--transition-base);
     }
-    button.whatsapp-btn#whatsappBtn:hover { background-color: #1ebe57 !important; }
+    
+    button.whatsapp-btn#whatsappBtn:hover { 
+      background: linear-gradient(135deg, #1ebe57 0%, #0f6c52 100%) !important;
+      transform: translateY(-2px) scale(1.05);
+      box-shadow: 0 12px 32px rgba(37,211,102,0.4);
+    }
     @media (max-width: 768px) {
       button.whatsapp-btn#whatsappBtn { bottom: 80px; }
     }
@@ -304,20 +366,22 @@
   </div>
 
   <!-- Global spinner overlay for async actions (used by PDF/quotations) -->
-  <div id="spinner" class="spinner-overlay" style="display: none;">
-    <div class="spinner-border text-primary" role="status">
-      <span class="visually-hidden">Cargando...</span>
+  <div id="spinner" class="loading-overlay" style="display: none;">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">
+      <i class="bi bi-gear"></i> Procesando solicitud...
     </div>
+    <p class="text-muted small mt-2">Por favor espera un momento</p>
   </div>
 
   <!-- Modal: Clientes (definido más abajo como #clientSearchModal) -->
 
     <!-- Modal: Descuentos -->
-  <div class="modal fade" id="modalDescuentos" tabindex="-1" aria-hidden="true">
+  <div class="modal fade animate-fade-in" id="modalDescuentos" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-xxl modal-dialog-centered">
-      <div class="modal-content shadow-lg">
+      <div class="modal-content animate-scale-in">
         <div class="modal-header">
-          <h5 class="modal-title"><i class="bi bi-percent"></i> Descuentos</h5>
+          <h5 class="modal-title"><i class="bi bi-percent text-success"></i> Gestión de Descuentos</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
         </div>
         <div class="modal-body">
@@ -344,11 +408,11 @@
   </div>
 
     <!-- Modal: Logística -->
-  <div class="modal fade" id="modalLogistica" tabindex="-1" aria-hidden="true">
+  <div class="modal fade animate-fade-in" id="modalLogistica" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-xxl modal-dialog-centered">
-      <div class="modal-content shadow-lg">
+      <div class="modal-content animate-scale-in">
         <div class="modal-header">
-          <h5 class="modal-title"><i class="bi bi-truck"></i> Logística / Entrega</h5>
+          <h5 class="modal-title"><i class="bi bi-truck text-info"></i> Configuración Logística</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
         </div>
         <div class="modal-body">
@@ -453,25 +517,73 @@
   </div>
 
   <!-- Modal: Atajos -->
-  <div class="modal fade" id="modalAtajos" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-xxl modal-dialog-centered">
-      <div class="modal-content shadow-lg">
+  <div class="modal fade animate-fade-in" id="modalAtajos" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content animate-scale-in">
         <div class="modal-header">
-          <h5 class="modal-title"><i class="bi bi-keyboard"></i> Atajos de teclado</h5>
+          <h5 class="modal-title"><i class="bi bi-keyboard text-secondary"></i> Atajos de Teclado</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
         </div>
         <div class="modal-body">
-          <ul class="list-group list-group-flush">
-            <li class="list-group-item">F1: Ayuda / Atajos</li>
-            <li class="list-group-item">F2: Abrir Carrito</li>
-            <li class="list-group-item">F6: Descuentos</li>
-            <li class="list-group-item">F7: Log&iacute;stica</li>
-            <li class="list-group-item">F8: Simular Pago</li>
-            <li class="list-group-item">F9: Generar Presupuesto (Imprimir)</li>
-            <li class="list-group-item">F10: Facturar</li>
-            <li class="list-group-item">Ctrl + K: Foco en bÃºsqueda</li>
-            <li class="list-group-item">Botón de QR en la barra: escanear y agregar al carrito</li>
-          </ul>
+          <div class="row g-3">
+            <div class="col-12">
+              <h6 class="text-muted mb-3"><i class="bi bi-lightning"></i> Acciones Rápidas</h6>
+            </div>
+            <div class="col-md-6">
+              <div class="d-flex align-items-center gap-2 p-2 rounded border">
+                <span class="badge bg-primary">F1</span>
+                <span>Ayuda / Atajos</span>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="d-flex align-items-center gap-2 p-2 rounded border">
+                <span class="badge bg-secondary">F2</span>
+                <span>Abrir Carrito</span>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="d-flex align-items-center gap-2 p-2 rounded border">
+                <span class="badge bg-success">F6</span>
+                <span>Descuentos</span>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="d-flex align-items-center gap-2 p-2 rounded border">
+                <span class="badge bg-info">F7</span>
+                <span>Logística</span>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="d-flex align-items-center gap-2 p-2 rounded border">
+                <span class="badge bg-warning">F8</span>
+                <span>Simular Pago</span>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="d-flex align-items-center gap-2 p-2 rounded border">
+                <span class="badge bg-dark">F9</span>
+                <span>Generar Presupuesto</span>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="d-flex align-items-center gap-2 p-2 rounded border">
+                <span class="badge bg-primary">F10</span>
+                <span>Facturar</span>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="d-flex align-items-center gap-2 p-2 rounded border">
+                <span class="badge bg-secondary">Ctrl + K</span>
+                <span>Búsqueda</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 p-3 bg-light rounded">
+            <p class="mb-0 small text-muted">
+              <i class="bi bi-info-circle"></i> 
+              <strong>Tip:</strong> Usa el botón QR en la barra superior para escanear productos y agregarlos directamente al carrito.
+            </p>
+          </div>
         </div>
       </div>
     </div>
@@ -481,11 +593,11 @@
   <iframe id="printFrame" class="d-none"></iframe>
 
   <!-- Modal de imagen producto -->
-  <div class="modal fade modal-front" id="imageModal" tabindex="-1" aria-hidden="true">
+  <div class="modal fade modal-front animate-fade-in" id="imageModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
-      <div class="modal-content modal-product">
+      <div class="modal-content modal-product animate-scale-in">
         <div class="modal-header border-0">
-          <h6 class="modal-title">Imagen del producto</h6>
+          <h6 class="modal-title"><i class="bi bi-image text-primary"></i> Vista de Producto</h6>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
         </div>
         <div class="modal-body position-relative p-0">
@@ -957,6 +1069,139 @@
     })();
   </script>
   {% endif %}
+
+  <!-- Contenedor para toasts profesionales -->
+  <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 11000;">
+    <!-- Los toasts se insertarán aquí dinámicamente -->
+  </div>
+
+  <script>
+    // ========================================
+    // FUNCIONES PARA TOASTS PROFESIONALES
+    // ========================================
+    
+    function showToast(message, type = 'info', duration = 5000) {
+      const toastContainer = document.querySelector('.toast-container');
+      if (!toastContainer) return;
+      
+      const toastId = 'toast-' + Date.now();
+      const iconMap = {
+        success: 'bi-check-circle-fill',
+        warning: 'bi-exclamation-triangle-fill', 
+        danger: 'bi-x-circle-fill',
+        info: 'bi-info-circle-fill'
+      };
+      
+      const titleMap = {
+        success: 'Éxito',
+        warning: 'Advertencia',
+        danger: 'Error', 
+        info: 'Información'
+      };
+      
+      const toastHtml = `
+        <div class="toast toast-${type} animate-slide-right" id="${toastId}" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="${duration}">
+          <div class="toast-header">
+            <i class="bi ${iconMap[type]} text-${type} me-2"></i>
+            <strong class="me-auto">${titleMap[type]}</strong>
+            <small class="text-muted">${new Date().toLocaleTimeString()}</small>
+            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+          </div>
+          <div class="toast-body">
+            ${message}
+          </div>
+        </div>
+      `;
+      
+      toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+      
+      const toastElement = document.getElementById(toastId);
+      const toast = new bootstrap.Toast(toastElement);
+      
+      toast.show();
+      
+      // Remover el toast del DOM después de que se oculte
+      toastElement.addEventListener('hidden.bs.toast', () => {
+        toastElement.remove();
+      });
+      
+      return toast;
+    }
+    
+    // Funciones helper específicas
+    window.showSuccessToast = (message, duration) => showToast(message, 'success', duration);
+    window.showWarningToast = (message, duration) => showToast(message, 'warning', duration);
+    window.showErrorToast = (message, duration) => showToast(message, 'danger', duration);
+    window.showInfoToast = (message, duration) => showToast(message, 'info', duration);
+    
+    // ========================================
+    // MEJORAS PARA MODALES
+    // ========================================
+    
+    // Agregar efectos de entrada a modales
+    document.addEventListener('DOMContentLoaded', function() {
+      const modals = document.querySelectorAll('.modal');
+      
+      modals.forEach(modal => {
+        modal.addEventListener('show.bs.modal', function() {
+          this.classList.add('animate-fade-in');
+          const dialog = this.querySelector('.modal-dialog');
+          if (dialog) {
+            dialog.classList.add('animate-scale-in');
+          }
+        });
+        
+        modal.addEventListener('hide.bs.modal', function() {
+          this.classList.remove('animate-fade-in');
+          const dialog = this.querySelector('.modal-dialog');
+          if (dialog) {
+            dialog.classList.remove('animate-scale-in');
+          }
+        });
+      });
+      
+      // Agregar efectos a offcanvas
+      const offcanvases = document.querySelectorAll('.offcanvas');
+      
+      offcanvases.forEach(offcanvas => {
+        offcanvas.addEventListener('show.bs.offcanvas', function() {
+          this.classList.add('animate-slide-right');
+        });
+        
+        offcanvas.addEventListener('hide.bs.offcanvas', function() {
+          this.classList.remove('animate-slide-right');
+        });
+      });
+      
+      // Mejorar el spinner overlay
+      const spinner = document.getElementById('spinner');
+      if (spinner) {
+        // Override de funciones globales si existen
+        window.showSpinner = function(message = 'Procesando solicitud...') {
+          const textEl = spinner.querySelector('.loading-text');
+          if (textEl) {
+            textEl.innerHTML = `<i class="bi bi-gear"></i> ${message}`;
+          }
+          spinner.style.display = 'flex';
+        };
+        
+        window.hideSpinner = function() {
+          spinner.style.display = 'none';
+        };
+      }
+    });
+    
+    // ========================================
+    // EJEMPLOS DE USO (para testing)
+    // ========================================
+    
+    // Ejemplo: showSuccessToast('Producto agregado al carrito correctamente');
+    // Ejemplo: showErrorToast('No se pudo procesar la solicitud');
+    // Ejemplo: showWarningToast('El stock es limitado para este producto');
+    // Ejemplo: showInfoToast('Presiona F1 para ver todos los atajos disponibles');
+    
+  </script>
+  
 </body>
 </html>
 

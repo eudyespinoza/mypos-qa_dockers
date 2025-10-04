@@ -1,64 +1,459 @@
-{% extends "layout.html" %}
+{% load static %}
+<!doctype html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inicio de Sesión - POS Retail</title>
+  
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Estilos unificados -->
+  <link rel="stylesheet" href="{% static 'css/pos_retail.css' %}">
+  
+  <style>
+    /* El body ya tiene estilos definidos en pos_retail.css con la clase auth-page */
+    
+    .login-container {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+    
+    .login-card {
+      background: var(--bs-card-bg);
+      border: 1px solid var(--bs-card-border-color);
+      border-radius: var(--bs-border-radius-xxl) !important;
+      box-shadow: var(--shadow-xl) !important;
+      padding: var(--spacing-xxl) var(--spacing-xl);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      transform: translateY(20px);
+      opacity: 0;
+      animation: fadeInUp 0.6s ease-out forwards;
+      transition: all var(--transition-base);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .login-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--brand-gradient);
+      transform: scaleX(0);
+      transform-origin: left;
+      animation: scaleIn 0.8s ease-out 0.3s forwards;
+    }
+    
+    @keyframes scaleIn {
+      to { transform: scaleX(1); }
+    }
+    
+    .login-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-xl), var(--shadow-primary) !important;
+    }
+    
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .login-header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    
+    .login-logo {
+      width: 120px;
+      height: auto;
+      margin-bottom: 1.5rem;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,.2));
+    }
+    
+    .login-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--bs-body-color);
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, var(--brand-primary), #e91e63);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .login-subtitle {
+      color: var(--bs-secondary);
+      font-size: 0.95rem;
+      font-weight: 400;
+      margin-bottom: 0;
+    }
+    
+    .form-floating {
+      position: relative;
+      margin-bottom: var(--spacing-lg);
+    }
+    
+    .form-floating .form-control {
+      border-radius: var(--bs-border-radius-lg) !important;
+      border: 2px solid var(--bs-border-color);
+      background: var(--bs-body-bg);
+      padding: 1rem 1rem 1rem 3.5rem;
+      font-size: 1rem;
+      transition: all var(--transition-base);
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .form-floating .form-control:focus {
+      border-color: var(--brand-primary);
+      box-shadow: var(--shadow-sm), 0 0 0 0.25rem rgba(223,2,9,0.15);
+      transform: translateY(-1px);
+    }
+    
+    .form-floating label {
+      position: absolute;
+      left: 3.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--bs-secondary);
+      font-size: 1rem;
+      font-weight: 500;
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+    
+    .form-floating .form-control:focus + label,
+    .form-floating .form-control:not(:placeholder-shown) + label {
+      top: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--brand-primary);
+      background: var(--bs-body-bg);
+      padding: 0 0.5rem;
+      border-radius: 4px;
+    }
+    
+    .input-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--bs-secondary);
+      font-size: 1.25rem;
+      z-index: 3;
+      transition: color 0.3s ease;
+    }
+    
+    .form-floating .form-control:focus ~ .input-icon {
+      color: var(--brand-primary);
+    }
+    
+    .login-button {
+      background: var(--brand-gradient);
+      border: none;
+      border-radius: var(--bs-border-radius-lg) !important;
+      padding: 1rem 2rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: white;
+      width: 100%;
+      transition: all var(--transition-base);
+      box-shadow: var(--shadow-primary);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .login-button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left var(--transition-slow);
+    }
+    
+    .login-button:hover::before {
+      left: 100%;
+    }
+    
+    .login-button:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-primary-hover);
+    }
+    
+    .login-button:active {
+      transform: translateY(0);
+      box-shadow: var(--shadow-primary);
+    }
+    
+    .theme-toggle {
+      position: absolute;
+      top: var(--spacing-lg);
+      right: var(--spacing-lg);
+      background: var(--bs-secondary-bg);
+      border: 1px solid var(--bs-border-color);
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--bs-body-color);
+      transition: all var(--transition-base);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .theme-toggle:hover {
+      background: var(--brand-primary);
+      color: white;
+      transform: scale(1.1);
+      box-shadow: var(--shadow-primary);
+    }
+    
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+    
+    .loading-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    .loading-spinner {
+      width: 3rem;
+      height: 3rem;
+      border: 4px solid rgba(255,255,255,.3);
+      border-top: 4px solid var(--brand-primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    .loading-text {
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 500;
+      margin-top: 1.5rem;
+      opacity: 0.9;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    /* Responsive design */
+    @media (max-width: 480px) {
+      .login-card {
+        padding: 2rem 1.5rem;
+        margin: 1rem;
+      }
+      
+      .login-title {
+        font-size: 1.5rem;
+      }
+      
+      .form-floating .form-control {
+        padding: 0.875rem 0.875rem 0.875rem 3rem;
+      }
+      
+      .input-icon {
+        left: 0.875rem;
+        font-size: 1.1rem;
+      }
+      
+      .form-floating label {
+        left: 3rem;
+      }
+    }
+  </style>
+</head>
 
-{% block title %}Inicio de Sesión{% endblock %}
+<body class="auth-page">
+  <!-- Theme Toggle -->
+  <button id="themeToggle" class="theme-toggle" title="Cambiar tema">
+    <i class="bi bi-moon-stars"></i>
+  </button>
 
-{% block content %}
-<div id="loginPageContainer" class="login-container d-flex justify-content-center align-items-center min-vh-100">
-  <div id="loginCard" class="login-card p-4">
-    <div id="loginHeader" class="text-center mb-4">
-      <h3 id="loginTitle" class="fw-semibold login-title">Iniciar Sesión</h3>
-      <p id="loginSubtitle" class="login-subtitle">Ingresa tus credenciales para continuar</p>
+  <div class="login-container">
+    <div class="login-card">
+      <div class="login-header">
+        <img src="{% static 'img/logo_0.png' %}" alt="Logo Familia Bercomat" class="login-logo">
+        <h1 class="login-title">Bienvenido</h1>
+        <p class="login-subtitle">Ingresa tus credenciales para acceder al sistema POS</p>
+      </div>
+
+      <form method="POST" onsubmit="showLoading();">
+        {% csrf_token %}
+        
+        <div class="form-floating">
+          <input type="text" class="form-control" id="username" name="username" placeholder="Usuario" required autocomplete="username">
+          <label for="username">Usuario</label>
+          <i class="bi bi-person input-icon"></i>
+        </div>
+        
+        <div class="form-floating">
+          <input type="password" class="form-control" id="password" name="password" placeholder="Contraseña" required autocomplete="current-password">
+          <label for="password">Contraseña</label>
+          <i class="bi bi-lock input-icon"></i>
+        </div>
+        
+        <button type="submit" class="login-button">
+          <i class="bi bi-arrow-right-circle me-2"></i>
+          Ingresar al Sistema
+        </button>
+      </form>
     </div>
-
-    <form id="loginForm" method="POST" onsubmit="showLoading();">
-      {% csrf_token %}
-      <div id="loginUsernameField" class="mb-4">
-        <label for="username" class="form-label fw-medium">Usuario</label>
-        <div class="input-group">
-          <span class="input-group-text"><i class="bi bi-person"></i></span>
-          <input type="text" class="form-control" id="username" name="username" placeholder="Tu usuario" required>
-        </div>
-      </div>
-      <div id="loginPasswordField" class="mb-4">
-        <label for="password" class="form-label fw-medium">Contraseña</label>
-        <div class="input-group">
-          <span class="input-group-text"><i class="bi bi-lock"></i></span>
-          <input type="password" class="form-control" id="password" name="password" placeholder="Tu contraseña" required>
-        </div>
-      </div>
-      <button id="loginSubmitButton" type="submit" class="btn btn-primary w-100 fw-semibold rounded-pill login-button">Ingresar</button>
-    </form>
   </div>
-</div>
 
-{% if messages %}
-<div id="loginToastContainer" class="toast-container position-fixed bottom-0 end-0 p-3">
-  {% for message in messages %}
-    <div class="toast align-items-center text-bg-{{ message.tags|default:'info' }} border-0" role="alert" data-bs-delay="3000">
-      <div class="d-flex">
-        <div class="toast-body">{{ message }}</div>
-        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+  <!-- Messages Toasts -->
+  {% if messages %}
+  <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 10000;">
+    {% for message in messages %}
+      <div class="toast align-items-center text-bg-{{ message.tags|default:'info' }} border-0 shadow-lg" role="alert" data-bs-delay="4000">
+        <div class="d-flex">
+          <div class="toast-body fw-medium">
+            <i class="bi bi-{% if message.tags == 'error' %}exclamation-triangle{% elif message.tags == 'success' %}check-circle{% else %}info-circle{% endif %} me-2"></i>
+            {{ message }}
+          </div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
       </div>
-    </div>
-  {% endfor %}
-</div>
-{% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
 
-<div id="loginLoadingOverlay" class="login-overlay d-none">
-  <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Cargando...</span></div>
-  <p class="mt-3">Iniciando sesión...</p>
-</div>
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="loading-overlay">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Iniciando sesión...</div>
+  </div>
 
-<script>
-  function showLoading() {
-    const el = document.getElementById('loginLoadingOverlay');
-    if (el) el.classList.remove('d-none');
-  }
-  document.addEventListener('DOMContentLoaded', function () {
-    const toastElements = document.querySelectorAll('#loginToastContainer .toast');
-    toastElements.forEach(t => new bootstrap.Toast(t).show());
-    const loginCard = document.querySelector('#loginCard');
-    if (loginCard) loginCard.classList.add('active');
-  });
-</script>
-{% endblock %}
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <script>
+    // Theme Toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const html = document.documentElement;
+    const themeIcon = themeToggle.querySelector('i');
+    
+    // Get saved theme or default to dark
+    let currentTheme = localStorage.getItem('theme') || 'dark';
+    html.setAttribute('data-bs-theme', currentTheme);
+    updateThemeIcon(currentTheme);
+    
+    themeToggle.addEventListener('click', function() {
+      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-bs-theme', currentTheme);
+      localStorage.setItem('theme', currentTheme);
+      updateThemeIcon(currentTheme);
+      
+      // Add animation effect
+      themeToggle.style.transform = 'scale(0.8)';
+      setTimeout(() => {
+        themeToggle.style.transform = '';
+      }, 150);
+    });
+    
+    function updateThemeIcon(theme) {
+      themeIcon.className = theme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars';
+    }
+    
+    // Loading overlay
+    function showLoading() {
+      document.getElementById('loadingOverlay').classList.add('show');
+    }
+    
+    // Form enhancements
+    document.addEventListener('DOMContentLoaded', function() {
+      // Initialize toasts
+      const toastElements = document.querySelectorAll('.toast');
+      toastElements.forEach(toast => {
+        const bsToast = new bootstrap.Toast(toast);
+        bsToast.show();
+      });
+      
+      // Focus first input
+      const firstInput = document.getElementById('username');
+      if (firstInput) {
+        setTimeout(() => firstInput.focus(), 300);
+      }
+      
+      // Form validation styling
+      const form = document.querySelector('form');
+      const inputs = form.querySelectorAll('input');
+      
+      inputs.forEach(input => {
+        input.addEventListener('blur', function() {
+          if (this.value) {
+            this.classList.add('has-value');
+          } else {
+            this.classList.remove('has-value');
+          }
+        });
+        
+        input.addEventListener('input', function() {
+          if (this.classList.contains('is-invalid')) {
+            this.classList.remove('is-invalid');
+          }
+        });
+      });
+      
+      // Enhanced form submission
+      form.addEventListener('submit', function(e) {
+        let isValid = true;
+        
+        inputs.forEach(input => {
+          if (!input.value.trim()) {
+            input.classList.add('is-invalid');
+            isValid = false;
+          } else {
+            input.classList.remove('is-invalid');
+          }
+        });
+        
+        if (isValid) {
+          showLoading();
+        } else {
+          e.preventDefault();
+        }
+      });
+      
+      // Keyboard shortcuts
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && (e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON')) {
+          const submitBtn = document.querySelector('.login-button');
+          if (submitBtn) submitBtn.focus();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
